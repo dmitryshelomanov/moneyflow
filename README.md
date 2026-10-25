@@ -20,7 +20,7 @@ Demo DB only (fictional amounts and merchants, no personal data).
 
 ## Self-host (VPS)
 
-One-liner on a Debian/Ubuntu VPS (root). The script installs Docker if needed, writes `/opt/moneyflow`, pulls `ghcr.io/dmitryshelomanov/moneyflow`, and starts the app plus Caddy.
+One-liner on Debian/Ubuntu. The script installs Docker if needed, writes the app files, pulls `ghcr.io/dmitryshelomanov/moneyflow`, and starts the app plus Caddy. Root is not required when Docker already works for your user.
 
 ```bash
 bash <(curl -Ls https://raw.githubusercontent.com/dmitryshelomanov/moneyflow/main/install.sh)
@@ -30,12 +30,17 @@ Read the script before running it. The GHCR package must be **public** or `docke
 
 ### What you need
 
-- Debian or Ubuntu, root (`sudo`)
-- Ports **80** and **443** open (firewall / security group)
+- Debian or Ubuntu
+- Docker for your user, or a way to install it:
+  - root or passwordless `sudo` installs system Docker and listens on **80** and **443**
+  - without root, rootless Docker is installed when `newuidmap` and `/etc/subuid` / `/etc/subgid` already exist; Caddy is published on **8080** and **8443**
+- Those ports open (firewall / security group)
 - Optional: [Telegram bot token](https://t.me/BotFather), your numeric Telegram user id, [RouterAI](https://routerai.ru/) key
 - For HTTPS: your own TLS files (see below). The installer does **not** issue certificates.
 
 The script prompts for domain (or IP), bot token, allowed Telegram ids, RouterAI key. `ACCESS_KEY` and `SESSION_SECRET` are generated unless you set them.
+
+Files go to `/opt/moneyflow` when that directory exists and is writable, or can be created. Otherwise they go to `$HOME/moneyflow`. Set `INSTALL_DIR` to override. Root is used only to install system Docker and to create `/opt/moneyflow`; `sudo` is never prompted for a password.
 
 After install with a domain, attach that hostname to the bot in BotFather if you want **web** Telegram login. The bot in chat works without a domain.
 
@@ -48,7 +53,7 @@ Put them here yourself (Let’s Encrypt via certbot, Cloudflare origin cert, wha
 /opt/moneyflow/certs/privkey.pem
 ```
 
-Symlinks to `/etc/letsencrypt/live/<domain>/` work. If these files are missing, Caddy listens on **:80 only**. After you drop the files in, run `/opt/moneyflow/install.sh update` to enable HTTPS.
+Symlinks to `/etc/letsencrypt/live/<domain>/` work. If these files are missing, Caddy listens on **:80 only** (host port **8080** for a rootless install). After you drop the files in, run `install.sh update` in the install directory to enable HTTPS.
 
 Bare IP → HTTP only, no Telegram web OAuth.
 
@@ -62,7 +67,7 @@ The image is only the app. Secrets, the database, and TLS files stay on the host
 | `/opt/moneyflow/data/`  | SQLite (`moneyflow.db`)                             |
 | `/opt/moneyflow/certs/` | `fullchain.pem` + `privkey.pem` (you provide these) |
 
-Dashboard URL is printed at the end: `https://<domain>/k/<ACCESS_KEY>/` (or `http://<ip>/k/<ACCESS_KEY>/`).
+Dashboard URL is printed at the end: `https://<domain>/k/<ACCESS_KEY>/` (or `http://<ip>/k/<ACCESS_KEY>/`). A rootless install adds port **8443** or **8080**. The same files live under `$HOME/moneyflow` when `/opt/moneyflow` is not used.
 
 ### Later
 
@@ -70,8 +75,10 @@ Dashboard URL is printed at the end: `https://<domain>/k/<ACCESS_KEY>/` (or `htt
 /opt/moneyflow/install.sh update
 /opt/moneyflow/install.sh reconfigure
 /opt/moneyflow/install.sh uninstall          # stop containers, keep SQLite and certs
-/opt/moneyflow/install.sh uninstall --purge  # also delete /opt/moneyflow
+/opt/moneyflow/install.sh uninstall --purge  # also delete the install directory
 ```
+
+Use `$HOME/moneyflow/install.sh` instead when the app was installed in the home directory.
 
 Pin a release with `GITHUB_REF=v0.1.0`. App updates: [Update a VPS](#update-a-vps). SQLite dump/restore from the laptop still uses `env.prod`.
 
@@ -283,13 +290,13 @@ openssl rand -hex 32   # SESSION_SECRET
 
 ## Update a VPS
 
-There is no git checkout on the server. Push to `main` (or a version tag) — CI publishes `ghcr.io/dmitryshelomanov/moneyflow`. Then as **root**:
+There is no git checkout on the server. Push to `main` (or a version tag) — CI publishes `ghcr.io/dmitryshelomanov/moneyflow`. Then, as the user who owns the install (root is not required when Docker already works):
 
 ```bash
 /opt/moneyflow/install.sh update
 ```
 
-That pulls the image, recreates `app` + Caddy, and checks `/health`. SQLite stays on the host (`/opt/moneyflow/data/moneyflow.db`); the container only mounts it. Schema is `CREATE TABLE IF NOT EXISTS` on boot. `.env`, certs, and the dashboard URL do not change.
+That pulls the image, recreates `app` + Caddy, and checks `/health`. SQLite stays on the host (`/opt/moneyflow/data/moneyflow.db`, or `$HOME/moneyflow/data/moneyflow.db`); the container only mounts it. Schema is `CREATE TABLE IF NOT EXISTS` on boot. `.env`, certs, and the dashboard URL do not change. A home install is updated with `$HOME/moneyflow/install.sh update`.
 
 Pin a tag: `GITHUB_REF=v0.1.0 /opt/moneyflow/install.sh update`.
 

@@ -6,8 +6,15 @@ set -euo pipefail
 
 GITHUB_REPO="${GITHUB_REPO:-dmitryshelomanov/moneyflow}"
 GITHUB_REF="${GITHUB_REF:-main}"
+INSTALL_DIR_EXPLICIT=0
+if [[ -n "${INSTALL_DIR:-}" ]]; then
+  INSTALL_DIR_EXPLICIT=1
+fi
 INSTALL_DIR="${INSTALL_DIR:-/opt/moneyflow}"
 IMAGE="ghcr.io/${GITHUB_REPO}"
+DOCKER=(docker)
+HTTP_PORT="${HTTP_PORT:-}"
+HTTPS_PORT="${HTTPS_PORT:-}"
 
 COMMAND="${1:-install}"
 PURGE=0
@@ -21,11 +28,60 @@ fi
 log() { printf '==> %s\n' "$*"; }
 err() { printf 'error: %s\n' "$*" >&2; }
 
-need_root() {
-  if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-    err "Run as root: sudo bash <(curl -Ls https://raw.githubusercontent.com/${GITHUB_REPO}/${GITHUB_REF}/install.sh)"
+have_root() {
+  [[ "${EUID:-$(id -u)}" -eq 0 ]] && return 0
+  command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1
+}
+
+run_privileged() {
+  if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+    "$@"
+  else
+    sudo -n "$@"
+  fi
+}
+
+choose_install_dir() {
+  if [[ "$INSTALL_DIR_EXPLICIT" == "1" ]]; then
+    return 0
+  fi
+  local preferred="/opt/moneyflow"
+  local home_dir="${HOME}/moneyflow"
+  local chosen=""
+  if [[ -d "$preferred" && -w "$preferred" ]]; then
+    chosen="$preferred"
+  elif [[ ! -e "$preferred" ]] && { [[ -w "$(dirname "$preferred")" ]] || have_root; }; then
+    chosen="$preferred"
+  else
+    chosen="$home_dir"
+  fi
+  if [[ ! -f "${chosen}/.env" && -f "${home_dir}/.env" && -w "$home_dir" && "$chosen" != "$home_dir" ]]; then
+    chosen="$home_dir"
+  fi
+  if [[ ! -f "${chosen}/.env" && -f "${preferred}/.env" && -w "$preferred" ]]; then
+    chosen="$preferred"
+  fi
+  INSTALL_DIR="$chosen"
+}
+
+ensure_install_dir() {
+  if [[ -d "$INSTALL_DIR" ]]; then
+    if [[ -w "$INSTALL_DIR" ]]; then
+      return 0
+    fi
+    err "Cannot write to ${INSTALL_DIR}"
     exit 1
   fi
+  if mkdir -p "$INSTALL_DIR" 2>/dev/null; then
+    return 0
+  fi
+  if have_root; then
+    run_privileged mkdir -p "$INSTALL_DIR"
+    run_privileged chown "$(id -un):$(id -gn)" "$INSTALL_DIR"
+    return 0
+  fi
+  err "Cannot create ${INSTALL_DIR}"
+  exit 1
 }
 
 ensure_tty() {
@@ -46,6 +102,7 @@ normalize_host() {
   h="${h#http://}"
   h="${h#https://}"
   h="${h%%/*}"
+  h="${h%%:*}"
   printf '%s' "$h"
 }
 
@@ -124,20 +181,150 @@ check_os() {
   esac
 }
 
-install_docker() {
-  if command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
+docker_cli_ready() {
+  command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1
+}
+
+prepare_docker_env() {
+  if docker_cli_ready; then
     return 0
   fi
-  log "Installing Docker"
-  curl -fsSL https://get.docker.com | sh
-  if command -v systemctl >/dev/null 2>&1; then
-    systemctl enable --now docker >/dev/null 2>&1 || true
+  if [[ ! -x "${HOME}/bin/docker" ]]; then
+    return 0
   fi
-  if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
-    err "Docker / Compose plugin is missing after install"
+  export PATH="${HOME}/bin:${PATH}"
+  local runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  export XDG_RUNTIME_DIR="$runtime"
+  if [[ -z "${DOCKER_HOST:-}" ]]; then
+    export DOCKER_HOST="unix://${runtime}/docker.sock"
+  fi
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user start docker >/dev/null 2>&1 || true
+  fi
+}
+
+select_docker() {
+  DOCKER=(docker)
+  if docker info >/dev/null 2>&1; then
+    return 0
+  fi
+  if command -v sudo >/dev/null 2>&1 && sudo -n docker info >/dev/null 2>&1; then
+    DOCKER=(sudo -n docker)
+  fi
+}
+
+docker_is_rootless() {
+  local info
+  info="$("${DOCKER[@]}" info 2>/dev/null || true)"
+  if [[ "$info" == *rootless* || "$info" == *Rootless* ]]; then
+    return 0
+  fi
+  [[ "${DOCKER_HOST:-}" == unix:///run/user/*/docker.sock ]]
+}
+
+user_has_subid() {
+  local file="$1"
+  local name id
+  name="$(id -un)"
+  id="$(id -u)"
+  [[ -r "$file" ]] || return 1
+  grep -q -E "^(${name}|${id}):" "$file"
+}
+
+err_no_docker() {
+  err "Docker needs root, or an admin to install uidmap (newuidmap plus /etc/subuid and /etc/subgid), or an existing Docker daemon and membership in the docker group."
+  exit 1
+}
+
+install_rootless_docker() {
+  if ! command -v newuidmap >/dev/null 2>&1 || ! command -v newgidmap >/dev/null 2>&1; then
+    err_no_docker
+  fi
+  if ! user_has_subid /etc/subuid || ! user_has_subid /etc/subgid; then
+    err_no_docker
+  fi
+  local runtime="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+  if [[ ! -d "$runtime" ]]; then
+    err "Rootless Docker needs a user runtime directory at ${runtime}. Log in on this machine so it exists."
+    exit 1
+  fi
+  log "Installing rootless Docker"
+  export XDG_RUNTIME_DIR="$runtime"
+  export PATH="${HOME}/bin:${PATH}"
+  curl -fsSL https://get.docker.com/rootless | sh
+  export DOCKER_HOST="unix://${runtime}/docker.sock"
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl --user enable --now docker >/dev/null 2>&1 || true
+  fi
+  prepare_docker_env
+  if ! docker_cli_ready; then
+    err "Rootless Docker installed, but the docker CLI is missing"
+    exit 1
+  fi
+  select_docker
+  if ! "${DOCKER[@]}" info >/dev/null 2>&1; then
+    err "Rootless Docker installed, but the daemon is not reachable at ${DOCKER_HOST}"
     exit 1
   fi
 }
+
+install_system_docker() {
+  log "Installing Docker"
+  curl -fsSL https://get.docker.com | run_privileged sh
+  if command -v systemctl >/dev/null 2>&1; then
+    run_privileged systemctl enable --now docker >/dev/null 2>&1 || true
+  fi
+  prepare_docker_env
+  if ! docker_cli_ready; then
+    err "Docker / Compose plugin is missing after install"
+    exit 1
+  fi
+  select_docker
+}
+
+install_docker() {
+  prepare_docker_env
+  if docker_cli_ready; then
+    select_docker
+    return 0
+  fi
+  if command -v sudo >/dev/null 2>&1 && sudo -n docker compose version >/dev/null 2>&1; then
+    select_docker
+    return 0
+  fi
+  if have_root; then
+    install_system_docker
+    return 0
+  fi
+  install_rootless_docker
+}
+
+apply_publish_ports() {
+  if docker_is_rootless; then
+    HTTP_PORT=8080
+    HTTPS_PORT=8443
+    log "Rootless Docker: publishing host ports ${HTTP_PORT} and ${HTTPS_PORT}"
+  else
+    HTTP_PORT=""
+    HTTPS_PORT=""
+  fi
+}
+
+apply_origin_port() {
+  local base="$WEB_ORIGIN"
+  if [[ "$base" =~ ^(https?://[^/:]+):[0-9]+$ ]]; then
+    base="${BASH_REMATCH[1]}"
+  fi
+  if [[ "$base" == https://* && -n "${HTTPS_PORT:-}" && "$HTTPS_PORT" != "443" ]]; then
+    WEB_ORIGIN="${base}:${HTTPS_PORT}"
+  elif [[ "$base" == http://* && -n "${HTTP_PORT:-}" && "$HTTP_PORT" != "80" ]]; then
+    WEB_ORIGIN="${base}:${HTTP_PORT}"
+  else
+    WEB_ORIGIN="$base"
+  fi
+}
+
+pub_http() { printf '%s' "${HTTP_PORT:-80}"; }
 
 load_existing_env() {
   if [[ -f "$INSTALL_DIR/.env" ]]; then
@@ -166,6 +353,12 @@ write_env_file() {
     write_env_line NODE_ENV "production"
     write_env_line MONEYFLOW_TAG "$MONEYFLOW_TAG"
     write_env_line MF_SITE "$MF_SITE"
+    if [[ -n "${HTTP_PORT:-}" ]]; then
+      write_env_line HTTP_PORT "$HTTP_PORT"
+    fi
+    if [[ -n "${HTTPS_PORT:-}" ]]; then
+      write_env_line HTTPS_PORT "$HTTPS_PORT"
+    fi
   } >"$dest"
   chmod 600 "$dest"
 }
@@ -191,16 +384,16 @@ choose_caddyfile() {
   else
     download deploy/Caddyfile.http "$INSTALL_DIR/Caddyfile"
     if [[ "${MF_SITE:-}" == ":80" ]]; then
-      log "IP install: HTTP only on port 80"
+      log "IP install: HTTP only on port $(pub_http)"
     else
-      log "No TLS certs yet — HTTP on :80"
+      log "No TLS certs yet — HTTP on port $(pub_http)"
       log "Put fullchain.pem and privkey.pem in ${INSTALL_DIR}/certs, then: ${INSTALL_DIR}/install.sh update"
     fi
   fi
 }
 
 compose() {
-  docker compose -f "$INSTALL_DIR/docker-compose.yml" --project-directory "$INSTALL_DIR" "$@"
+  "${DOCKER[@]}" compose -f "$INSTALL_DIR/docker-compose.yml" --project-directory "$INSTALL_DIR" "$@"
 }
 
 print_success() {
@@ -241,7 +434,7 @@ collect_config() {
   if is_ipv4 "$DOMAIN"; then
     MF_SITE=":80"
     WEB_ORIGIN="http://${DOMAIN}"
-    log "IP install: HTTP only on port 80 (Telegram web OAuth will not work)"
+    log "IP install: HTTP only on port $(pub_http) (Telegram web OAuth will not work)"
   else
     MF_SITE="$DOMAIN"
     WEB_ORIGIN="https://${DOMAIN}"
@@ -263,6 +456,7 @@ collect_config() {
 }
 
 fetch_release_files() {
+  ensure_install_dir
   mkdir -p "$INSTALL_DIR/data" "$INSTALL_DIR/certs"
   download deploy/docker-compose.yml "$INSTALL_DIR/docker-compose.yml"
   choose_caddyfile
@@ -280,7 +474,6 @@ start_stack() {
 }
 
 cmd_install() {
-  need_root
   ensure_tty
   check_os
   for cmd in curl openssl; do
@@ -289,6 +482,7 @@ cmd_install() {
       exit 1
     fi
   done
+  choose_install_dir
   install_docker
 
   if [[ -f "$INSTALL_DIR/.env" && "$COMMAND" == "install" ]]; then
@@ -302,7 +496,9 @@ cmd_install() {
     RECONFIGURE=1
   fi
 
+  apply_publish_ports
   collect_config
+  apply_origin_port
   fetch_release_files
   write_env_file "$INSTALL_DIR/.env"
   start_stack
@@ -310,13 +506,14 @@ cmd_install() {
 }
 
 cmd_update() {
-  need_root
+  choose_install_dir
   if [[ ! -f "$INSTALL_DIR/.env" ]]; then
     err "No install found at ${INSTALL_DIR}"
     exit 1
   fi
   local requested_tag="${MONEYFLOW_TAG:-}"
   local requested_ref="$GITHUB_REF"
+  install_docker
   load_existing_env
   GITHUB_REF="$requested_ref"
   if [[ -n "$requested_tag" ]]; then
@@ -331,6 +528,8 @@ cmd_update() {
       MF_SITE="$(normalize_host "${WEB_ORIGIN:-}")"
     fi
   fi
+  apply_publish_ports
+  apply_origin_port
   fetch_release_files
   write_env_file "$INSTALL_DIR/.env"
   start_stack
@@ -338,8 +537,8 @@ cmd_update() {
 }
 
 cmd_uninstall() {
-  need_root
   ensure_tty
+  choose_install_dir
   if [[ ! -d "$INSTALL_DIR" ]]; then
     log "Nothing to uninstall at ${INSTALL_DIR}"
     exit 0
@@ -356,10 +555,16 @@ cmd_uninstall() {
     fi
   fi
   if [[ -f "$INSTALL_DIR/docker-compose.yml" ]]; then
-    if [[ "$PURGE" -eq 1 ]]; then
-      compose down --remove-orphans --volumes || true
+    prepare_docker_env
+    if docker_cli_ready || { command -v sudo >/dev/null 2>&1 && sudo -n docker compose version >/dev/null 2>&1; }; then
+      select_docker
+      if [[ "$PURGE" -eq 1 ]]; then
+        compose down --remove-orphans --volumes || true
+      else
+        compose down --remove-orphans || true
+      fi
     else
-      compose down --remove-orphans || true
+      log "Docker is not available; skipping container shutdown"
     fi
   fi
   if [[ "$PURGE" -eq 1 ]]; then
@@ -375,10 +580,14 @@ usage() {
   cat <<EOF
 Usage: install.sh [install|update|reconfigure|uninstall] [--purge]
 
-  install       Fresh install, or update if ${INSTALL_DIR} already exists
+  install       Fresh install, or update if the install directory already exists
   update        Pull the image and recreate containers
   reconfigure   Prompt again and rewrite .env
   uninstall     Stop containers (add --purge to delete data)
+
+Root is optional. System Docker is installed only with root or passwordless sudo.
+Without that, Docker must already work, or rootless Docker is installed when uidmap is present.
+Files go to /opt/moneyflow when that directory is writable, otherwise ~/moneyflow.
 
 Env overrides: GITHUB_REPO GITHUB_REF INSTALL_DIR DOMAIN
                TELEGRAM_BOT_TOKEN ALLOWED_TELEGRAM_IDS ROUTERAI_API_KEY
