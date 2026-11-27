@@ -15,7 +15,7 @@ Demo DB only (fictional amounts and merchants, no personal data).
 ## Stack
 
 - `apps/api` — Hono + Drizzle + SQLite + grammY
-- `apps/web` — React + Vite + Tailwind + Recharts (glass UI)
+- `apps/web` — React + Vite + Tailwind + Recharts
 - `packages/shared` — Zod schemas
 
 ## Self-host (VPS)
@@ -23,10 +23,10 @@ Demo DB only (fictional amounts and merchants, no personal data).
 One-liner on Debian/Ubuntu. The script installs Docker if needed, writes the app files, pulls `ghcr.io/dmitryshelomanov/moneyflow`, and starts the app plus Caddy. Root is not required when Docker already works for your user.
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/dmitryshelomanov/moneyflow/main/install.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/dmitryshelomanov/moneyflow/main/deploy/install.sh)
 ```
 
-Read the script before running it. The GHCR package must be **public** or `docker pull` will fail.
+Read the script before running it. The GHCR package must be **public** or `docker pull` will fail. Deploy layout and file roles: [`deploy/README.md`](deploy/README.md).
 
 ### What you need
 
@@ -308,7 +308,7 @@ Healthcheck: `https://<DOMAIN>/health`
 From the laptop, using `env.prod` / `DEPLOY_*` SSH settings. Online backups via `better-sqlite3` (safe while the app is running / under WAL).
 
 ```bash
-cp env.prod.example env.prod
+cp deploy/env.prod.example env.prod
 # fill DEPLOY_* (and keep the SSH key at .deploy-keys/moneyflow_deploy)
 
 npm run db:dump
@@ -356,10 +356,10 @@ Local or a machine where you build the image yourself (`ACCESS_KEY` is runtime e
 ```bash
 cp .env.example .env
 # ACCESS_KEY, SESSION_SECRET, WEB_ORIGIN=https://your.domain, …
-docker compose up -d --build
+docker compose -f deploy/docker-compose.local.yml --project-directory . up -d --build
 ```
 
-Production VPS uses [deploy/docker-compose.yml](deploy/docker-compose.yml) via `install.sh` (pull from GHCR, no local build).
+Production VPS uses [deploy/docker-compose.yml](deploy/docker-compose.yml) via [deploy/install.sh](deploy/install.sh) (pull from GHCR, no local build).
 
 Manual start without Docker:
 

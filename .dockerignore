@@ -10,6 +10,7 @@ data
 !.env.example
 env.prod
 env.prod.example
+deploy/env.prod.example
 .deploy-keys
 certs
 dist

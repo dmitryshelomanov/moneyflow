@@ -7,7 +7,7 @@ cd "$ROOT"
 blocked_paths=()
 while IFS= read -r file; do
   [[ -z "$file" ]] && continue
-  if [[ "$file" == ".env.example" || "$file" == "env.prod.example" ]]; then
+  if [[ "$file" == ".env.example" || "$file" == "env.prod.example" || "$file" == "deploy/env.prod.example" ]]; then
     continue
   fi
   if [[ "$file" =~ (^|/)\.env(\..*)?$ ]] || [[ "$file" =~ (^|/)env\.prod$ ]]; then

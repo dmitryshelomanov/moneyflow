@@ -1,3 +1,5 @@
+# Local / self-built stack. From repo root:
+#   docker compose -f deploy/docker-compose.local.yml --project-directory . up -d --build
 services:
   app:
     build:
@@ -38,7 +40,7 @@ services:
       - "443:443"
       - "80:80"
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./certs:/certs:ro
       - caddy_data:/data
       - caddy_config:/config

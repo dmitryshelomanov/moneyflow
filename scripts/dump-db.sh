@@ -8,7 +8,7 @@ source "$ROOT/scripts/lib/ssh.sh"
 
 ENV_FILE="${ENV_FILE:-env.prod}"
 if [[ ! -f "$ENV_FILE" ]]; then
-  echo "Missing $ENV_FILE — copy env.prod.example to env.prod and fill values." >&2
+  echo "Missing $ENV_FILE — copy deploy/env.prod.example to env.prod and fill values." >&2
   exit 1
 fi
 
