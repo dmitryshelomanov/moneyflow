@@ -64,20 +64,17 @@ export function SavingsAdvicePanel({ advice }: Props) {
       />
 
       {advice.tips.length === 0 ? (
-        <p className="text-sm text-black/65">
+        <p className="text-sm text-muted">
           Пока нет явных рекомендаций для этого периода.
         </p>
       ) : (
-        <ul className="space-y-2">
+        <ul className="divide-y divide-border">
           {advice.tips.map((tip, index) => (
-            <li
-              key={`${tip.title}-${index}`}
-              className="rounded-2xl border-2 border-black/15 bg-white/55 p-3"
-            >
-              <div className="text-sm font-semibold text-black">
+            <li key={`${tip.title}-${index}`} className="py-3 first:pt-0 last:pb-0">
+              <div className="text-sm font-semibold text-foreground">
                 {tip.title}
               </div>
-              <div className="mt-1 text-xs text-black/70">
+              <div className="mt-0.5 text-xs text-muted">
                 Влияние: {impactLabel[tip.impact]}
                 {tip.category ? ` · Категория: ${tip.category}` : ""}
                 {tip.estimatedSaving != null
@@ -85,7 +82,7 @@ export function SavingsAdvicePanel({ advice }: Props) {
                   : ""}
               </div>
               <div
-                className="mt-2 space-y-1 text-sm text-black/80 [&>p]:leading-relaxed"
+                className="mt-2 space-y-1 text-sm text-foreground/80 [&>p]:leading-relaxed"
                 dangerouslySetInnerHTML={{
                   __html: tip.detailsHtml
                     ? sanitizeAdviceHtml(tip.detailsHtml)
@@ -97,7 +94,7 @@ export function SavingsAdvicePanel({ advice }: Props) {
         </ul>
       )}
 
-      <p className="text-xs text-black/50">{advice.disclaimer}</p>
+      <p className="text-xs text-muted">{advice.disclaimer}</p>
     </GlassCard>
   );
 }

@@ -135,7 +135,7 @@ export function CashflowChart({
 
       <div className="h-52 sm:h-56 md:h-60">
         {barsAreEmpty ? (
-          <div className="flex h-full items-center justify-center text-sm text-black/55">
+          <div className="flex h-full items-center justify-center text-sm text-muted">
             Нет данных за период
           </div>
         ) : (

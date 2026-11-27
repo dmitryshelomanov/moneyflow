@@ -4,24 +4,24 @@ import * as React from "react";
 import { cn } from "@/shared/lib/cn";
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl border-2 border-black/90 text-sm font-semibold text-black transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/35 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
         default:
-          "bg-[#d68bf5] shadow-[0_4px_0_rgba(0,0,0,0.85)] hover:bg-[#c879ec]",
+          "bg-accent text-accent-foreground hover:bg-accent/90",
         secondary:
-          "bg-[#5bd7d3] shadow-[0_4px_0_rgba(0,0,0,0.85)] hover:bg-[#47c7c3]",
+          "border border-border bg-surface text-foreground hover:bg-background",
         ghost:
-          "bg-[#fff2a3] shadow-[0_4px_0_rgba(0,0,0,0.85)] hover:bg-[#ffe976]",
+          "bg-transparent text-foreground hover:bg-background",
         danger:
-          "bg-[#f188a4] shadow-[0_4px_0_rgba(0,0,0,0.85)] hover:bg-[#e87896]",
+          "bg-danger text-white hover:bg-danger/90",
       },
       size: {
-        default: "h-11 px-5",
-        sm: "h-9 px-3 text-xs",
-        lg: "h-12 px-6",
-        icon: "h-10 w-10",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-xs",
+        lg: "h-10 px-5",
+        icon: "h-9 w-9",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

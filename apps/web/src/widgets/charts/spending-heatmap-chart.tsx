@@ -77,15 +77,15 @@ export function SpendingHeatmapChart({
 
   return (
     <div className="space-y-3">
-      <h3 className="font-display text-lg text-black md:text-xl">
+      <h3 className="font-display text-lg text-foreground md:text-xl">
         Тепловая карта расходов
       </h3>
-      <p className="text-xs text-black/55">
+      <p className="text-xs text-muted">
         Период: {periodLabel}. Значения агрегированы по дням недели и часам.
       </p>
-      <div className="space-y-3 rounded-2xl border border-black/15 p-3 md:hidden">
+      <div className="space-y-3 rounded-lg border border-border p-3 md:hidden">
         <div className="space-y-2">
-          <div className="text-xs font-medium uppercase tracking-[0.08em] text-black/50">
+          <div className="text-xs font-medium uppercase tracking-[0.08em] text-muted">
             По дням недели
           </div>
           {byWeekday.map((row) => (
@@ -93,12 +93,12 @@ export function SpendingHeatmapChart({
               key={row.weekday}
               className="grid grid-cols-[26px_1fr_auto] items-center gap-2"
             >
-              <span className="text-xs text-black/60">
+              <span className="text-xs text-muted">
                 {WEEKDAYS[row.weekday]}
               </span>
-              <div className="h-2 rounded-full bg-black/10">
+              <div className="h-2 rounded-full bg-border">
                 <div
-                  className="h-2 rounded-full bg-[#e67e22]"
+                  className="h-2 rounded-full bg-expense"
                   style={{
                     width:
                       maxWeekday > 0
@@ -107,14 +107,14 @@ export function SpendingHeatmapChart({
                   }}
                 />
               </div>
-              <span className="text-[11px] tabular-nums text-black/65">
+              <span className="text-[11px] tabular-nums text-muted">
                 {formatMoney(row.total, currency)}
               </span>
             </div>
           ))}
         </div>
         <div className="space-y-2">
-          <div className="text-xs font-medium uppercase tracking-[0.08em] text-black/50">
+          <div className="text-xs font-medium uppercase tracking-[0.08em] text-muted">
             Активные часы
           </div>
           {topHours.map((row) => (
@@ -122,8 +122,8 @@ export function SpendingHeatmapChart({
               key={row.hour}
               className="grid grid-cols-[42px_1fr_auto] items-center gap-2"
             >
-              <span className="text-xs text-black/60">{row.hour}:00</span>
-              <div className="h-2 rounded-full bg-black/10">
+              <span className="text-xs text-muted">{row.hour}:00</span>
+              <div className="h-2 rounded-full bg-border">
                 <div
                   className="h-2 rounded-full bg-[#c45a10]"
                   style={{
@@ -134,20 +134,20 @@ export function SpendingHeatmapChart({
                   }}
                 />
               </div>
-              <span className="text-[11px] tabular-nums text-black/65">
+              <span className="text-[11px] tabular-nums text-muted">
                 {formatMoney(row.total, currency)}
               </span>
             </div>
           ))}
         </div>
       </div>
-      <div className="hidden overflow-x-auto rounded-2xl border border-black/15 p-2 md:block">
+      <div className="hidden overflow-x-auto rounded-lg border border-border p-2 md:block">
         <div className="grid min-w-[680px] grid-cols-[60px_repeat(24,minmax(0,1fr))] gap-1">
           <div />
           {Array.from({ length: 24 }, (_, hour) => (
             <div
               key={`hour-${hour}`}
-              className="text-center text-[10px] text-black/50"
+              className="text-center text-[10px] text-muted"
             >
               {hour}
             </div>
@@ -156,7 +156,7 @@ export function SpendingHeatmapChart({
             <div key={`row-${weekdayIndex}`} className="contents">
               <div
                 key={`weekday-${weekday}`}
-                className="flex items-center text-xs font-medium text-black/60"
+                className="flex items-center text-xs font-medium text-muted"
               >
                 {weekday}
               </div>
@@ -168,7 +168,7 @@ export function SpendingHeatmapChart({
                   <div
                     key={`${weekdayIndex}-${hour}`}
                     className={cn(
-                      "h-5 rounded-md border border-black/10",
+                      "h-5 rounded-md border border-border",
                       intensityClass(ratio),
                     )}
                     title={`${weekday} ${hour}:00 — ${formatMoney(total, currency)}`}
@@ -179,31 +179,31 @@ export function SpendingHeatmapChart({
           ))}
         </div>
       </div>
-      <div className="hidden flex-wrap items-center gap-2 text-xs text-black/60 md:flex">
+      <div className="hidden flex-wrap items-center gap-2 text-xs text-muted md:flex">
         <span>Меньше</span>
         {HEAT_LEVELS.map((className, idx) => (
           <div
             key={idx}
             className={cn(
-              "h-3.5 w-3.5 rounded-md border border-black/10",
+              "h-3.5 w-3.5 rounded-md border border-border",
               className,
             )}
           />
         ))}
         <span>Больше</span>
-        <span className="ml-1 text-black/45">
+        <span className="ml-1 text-muted">
           0 → {formatMoney(max, currency)}
         </span>
       </div>
-      <div className="space-y-1 text-xs text-black/60 md:hidden">
-        <div className="font-medium text-black/70">Шкала интенсивности</div>
+      <div className="space-y-1 text-xs text-muted md:hidden">
+        <div className="font-medium text-muted">Шкала интенсивности</div>
         <div className="flex items-center gap-2">
           <span>Меньше</span>
           {HEAT_LEVELS.map((className, idx) => (
             <div
               key={idx}
               className={cn(
-                "h-3.5 w-3.5 rounded-md border border-black/10",
+                "h-3.5 w-3.5 rounded-md border border-border",
                 className,
               )}
             />
@@ -211,7 +211,7 @@ export function SpendingHeatmapChart({
           <span>Больше</span>
         </div>
       </div>
-      <p className="text-sm text-black/60">
+      <p className="text-sm text-muted">
         Пик:{" "}
         {hottest
           ? `${WEEKDAYS[hottest.weekday]} ${hottest.hour}:00 (${formatMoney(hottest.total, currency)})`

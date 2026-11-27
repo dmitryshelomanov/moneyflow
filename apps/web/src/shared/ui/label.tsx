@@ -5,7 +5,7 @@ export function Label({ className, ...props }: React.ComponentProps<"label">) {
   return (
     <label
       className={cn(
-        "text-xs font-semibold uppercase tracking-[0.14em] text-black/65",
+        "text-xs font-medium text-muted",
         className,
       )}
       {...props}

@@ -63,9 +63,9 @@ function ChartTooltip({
   return (
     <ChartTooltipShell
       title={row.fullLabel}
-      titleClassName="mb-0.5 text-xs font-normal capitalize text-black/55"
+      titleClassName="mb-0.5 text-xs font-normal capitalize text-muted"
     >
-      <div className="font-display text-base text-black">
+      <div className="font-display text-base text-foreground">
         {formatMoney(row.balanceMinor, currency)}
       </div>
     </ChartTooltipShell>
@@ -84,7 +84,7 @@ function insightFor(
       title: "Нет трат за период",
       detail: "Добавьте расходы, чтобы оценить запас",
       badge: "Нет данных",
-      badgeClass: "border border-black/30 bg-[#fff2a3] text-black/75",
+      badgeClass: "bg-slate-100 text-muted",
     };
   }
 
@@ -93,7 +93,7 @@ function insightFor(
       title: "Запас исчерпан",
       detail: `Средний расход за месяц ${formatMoney(avgExpense, currency)}`,
       badge: "Внимание",
-      badgeClass: "border border-black/30 bg-[#f188a4] text-black",
+      badgeClass: "bg-red-50 text-danger",
     };
   }
 
@@ -111,7 +111,7 @@ function insightFor(
       title,
       detail,
       badge: "Хорошо",
-      badgeClass: "border border-black/30 bg-[#5bd7d3] text-black",
+      badgeClass: "bg-emerald-50 text-emerald-700",
     };
   }
   if (monthsCeil >= 2) {
@@ -119,14 +119,14 @@ function insightFor(
       title,
       detail,
       badge: "Нормально",
-      badgeClass: "border border-black/30 bg-[#d8fb88] text-black",
+      badgeClass: "bg-amber-50 text-amber-700",
     };
   }
   return {
     title: monthsCeil <= 1 ? "Запаса меньше месяца" : title,
     detail,
     badge: "Внимание",
-    badgeClass: "border border-black/30 bg-[#f188a4] text-black",
+    badgeClass: "bg-red-50 text-danger",
   };
 }
 
@@ -176,23 +176,23 @@ export function TotalMoneyChart({
     <div className="space-y-4">
       <div>
         <div className="flex items-baseline justify-between gap-3">
-          <div className="font-display text-lg text-black sm:text-xl md:text-2xl">
+          <div className="font-display text-lg text-foreground sm:text-xl md:text-2xl">
             Денег всего
           </div>
           {selected ? (
-            <div className="truncate text-xs capitalize text-black/45">
+            <div className="truncate text-xs capitalize text-muted">
               {selected.fullLabel}
             </div>
           ) : null}
         </div>
-        <div className="mt-1 font-display text-2xl tracking-tight tabular-nums text-black sm:text-3xl md:text-4xl">
+        <div className="mt-1 font-display text-2xl tracking-tight tabular-nums text-foreground sm:text-3xl md:text-4xl">
           {formatMoney(displayBalance, currency)}
         </div>
       </div>
 
       <div className="h-44 sm:h-48 md:h-56">
         {data.length === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-black/55">
+          <div className="flex h-full items-center justify-center text-sm text-muted">
             Нет данных за период
           </div>
         ) : (

@@ -61,7 +61,7 @@ export function CreateTransactionForm({
 
   return (
     <GlassCard className="space-y-3">
-      <h2 className="hidden font-display text-xl md:block">Добавить вручную</h2>
+      <h2 className="hidden font-display text-lg md:block">Добавить вручную</h2>
       <Button
         type="button"
         variant="ghost"
@@ -102,7 +102,7 @@ export function CreateTransactionForm({
             <PopoverTrigger asChild>
               <Button
                 variant="secondary"
-                className="h-11 justify-start rounded-2xl px-4 text-left font-normal"
+                className="h-9 justify-start px-3 text-left font-normal"
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-sky-600" />
                 {format(parseYmd(form.occurredAt), "d MMM yyyy", {
@@ -144,7 +144,7 @@ export function CreateTransactionForm({
         <Button disabled={isSaving} onClick={() => void onSubmit()}>
           Сохранить
         </Button>
-        {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+        {error ? <p className="text-sm text-danger">{error}</p> : null}
       </div>
     </GlassCard>
   );

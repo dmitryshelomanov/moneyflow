@@ -179,20 +179,20 @@ export function ParetoChart({ items, currency }: ParetoChartProps) {
   if (data.length === 0) {
     return (
       <div className="space-y-2">
-        <h3 className="font-display text-lg text-black md:text-xl">
+        <h3 className="font-display text-lg text-foreground md:text-xl">
           Pareto категорий
         </h3>
-        <div className="text-sm text-black/55">Нет данных за период</div>
+        <div className="text-sm text-muted">Нет данных за период</div>
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
-      <h3 className="font-display text-lg text-black md:text-xl">
+      <h3 className="font-display text-lg text-foreground md:text-xl">
         Pareto категорий
       </h3>
-      <div className="flex items-center gap-3 text-xs text-black/60">
+      <div className="flex items-center gap-3 text-xs text-muted">
         <div className="flex items-center gap-1.5">
           <span
             className="h-2.5 w-2.5 rounded-full"
@@ -218,21 +218,21 @@ export function ParetoChart({ items, currency }: ParetoChartProps) {
       <div className="hidden h-64 md:block">
         <ParetoPlot data={data} currency={currency} showShareAxis />
       </div>
-      <div className="grid gap-1 text-[11px] leading-snug text-black/70 md:hidden">
+      <div className="grid gap-1 text-[11px] leading-snug text-muted md:hidden">
         {mobileData.map((row) => (
           <div key={row.rank} className="truncate tabular-nums">
             {row.rank}. {row.name} - {formatMoney(row.totalMinor, currency)}
           </div>
         ))}
       </div>
-      <div className="hidden gap-1 text-xs text-black/70 md:grid md:grid-cols-2">
+      <div className="hidden gap-1 text-xs text-muted md:grid md:grid-cols-2">
         {data.map((row) => (
           <div key={row.rank} className="truncate tabular-nums">
             {row.rank}. {row.name} - {formatMoney(row.totalMinor, currency)}
           </div>
         ))}
       </div>
-      <p className="text-sm text-black/60">
+      <p className="text-sm text-muted">
         Помогает быстро увидеть категории, которые дают основную долю расходов.
       </p>
     </div>

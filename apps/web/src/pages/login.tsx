@@ -4,7 +4,7 @@ import { Navigate } from "react-router-dom";
 import { TelegramAuthSchema, type TelegramAuth } from "@moneyflow/shared";
 import { sessionApi } from "@/entities/session/api/session-api";
 import { useAuth } from "@/features/auth/model/auth-context";
-import { getTelegramBotId, themeAsset } from "@/shared/lib/runtime-config";
+import { getTelegramBotId } from "@/shared/lib/runtime-config";
 import { Button } from "@/shared/ui/button";
 import { GlassCard } from "@/shared/ui/glass-card";
 
@@ -70,8 +70,6 @@ function parseTelegramAuthFromLocation(): TelegramAuth | null {
 export function LoginPage() {
   const { user, loading, refresh } = useAuth();
   const [error, setError] = useState<string | null>(null);
-  const jakeBg = themeAsset("jake.png");
-  const finnBg = themeAsset("finn.png");
   const botId = getTelegramBotId();
 
   const telegramAuthMutation = useMutation({
@@ -130,27 +128,11 @@ export function LoginPage() {
   if (!loading && user) return <Navigate to="/" replace />;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden px-4">
-      <div className="pointer-events-none absolute inset-0">
-        <img
-          src={finnBg}
-          alt=""
-          aria-hidden="true"
-          className="absolute -left-5 bottom-6 w-24 opacity-20 md:left-6 md:bottom-10 md:w-36"
-        />
-        <img
-          src={jakeBg}
-          alt=""
-          aria-hidden="true"
-          className="absolute -right-3 top-16 w-20 opacity-20 md:right-8 md:top-14 md:w-32"
-        />
-        <div className="absolute left-10 top-16 h-20 w-20 rounded-full border-2 border-black/20 bg-[#ffd1de]" />
-        <div className="absolute bottom-10 right-10 h-24 w-24 rounded-full border-2 border-black/20 bg-[#c8f6ff]" />
-      </div>
-      <GlassCard className="relative w-full max-w-md space-y-6 text-center">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+      <GlassCard className="w-full max-w-sm space-y-5 text-center">
         <div>
-          <h1 className="font-display text-4xl text-black">MoneyFlow</h1>
-          <p className="mt-2 text-black/60">
+          <h1 className="font-display text-2xl text-foreground">MoneyFlow</h1>
+          <p className="mt-1.5 text-sm text-muted">
             Личный учёт денег через Telegram и AI
           </p>
         </div>
@@ -167,7 +149,7 @@ export function LoginPage() {
         )}
         {!botId && (
           <div className="space-y-3">
-            <p className="text-sm text-black/60">
+            <p className="text-sm text-muted">
               Dev-вход (без Telegram widget). Для production задай
               TELEGRAM_BOT_TOKEN (bot id берётся из токена).
             </p>
@@ -187,7 +169,7 @@ export function LoginPage() {
             </Button>
           </div>
         )}
-        {error && <p className="text-sm text-rose-600">{error}</p>}
+        {error && <p className="text-sm text-danger">{error}</p>}
       </GlassCard>
     </div>
   );

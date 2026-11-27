@@ -15,7 +15,7 @@ export function QueryErrorCard({
 }) {
   return (
     <GlassCard className={cn("space-y-3", className)}>
-      <p className="text-sm text-rose-600">{message}</p>
+      <p className="text-sm text-danger">{message}</p>
       <Button size="sm" onClick={onRetry}>
         {retryLabel}
       </Button>

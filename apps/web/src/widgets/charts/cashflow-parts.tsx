@@ -96,7 +96,7 @@ export function CashflowTooltip({
         value={formatMoney(row.expenseMinor, currency)}
         extra={
           mode === "percent" ? (
-            <span className="text-black/65">
+            <span className="text-muted">
               ({row.expensePct.toFixed(1)}%)
             </span>
           ) : null
@@ -109,14 +109,14 @@ export function CashflowTooltip({
         value={formatMoney(row.incomeMinor, currency)}
         extra={
           mode === "percent" ? (
-            <span className="text-black/65">({row.incomePct.toFixed(1)}%)</span>
+            <span className="text-muted">({row.incomePct.toFixed(1)}%)</span>
           ) : null
         }
       />
-      <div className="mt-0.5 text-black/75">
+      <div className="mt-0.5 text-muted">
         Остаток: {formatMoney(leftover, currency)}
         {mode === "percent" ? (
-          <span className="text-black/65">
+          <span className="text-muted">
             {" "}
             ({row.leftoverPct.toFixed(1)}%)
           </span>
@@ -162,16 +162,16 @@ export function CashflowSummaryHeader({
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3">
-        <div className="text-sm text-black/60">Остаток от дохода</div>
+        <div className="text-sm text-muted">Остаток от дохода</div>
         {selectedFullLabel ? (
-          <div className="truncate text-xs capitalize text-black/45">
+          <div className="truncate text-xs capitalize text-muted">
             {selectedFullLabel}
           </div>
         ) : (
-          <div className="text-xs text-black/45">Весь период</div>
+          <div className="text-xs text-muted">Весь период</div>
         )}
       </div>
-      <div className="mt-1 font-display text-2xl tracking-tight tabular-nums text-black sm:text-3xl">
+      <div className="mt-1 font-display text-2xl tracking-tight tabular-nums text-foreground sm:text-3xl">
         {formatMoney(leftover, currency)}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">
@@ -191,7 +191,7 @@ export function CashflowSummaryHeader({
             >
               Траты
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 font-display text-base tabular-nums text-black sm:text-lg">
+            <div className="mt-0.5 flex items-center gap-1.5 font-display text-base tabular-nums text-foreground sm:text-lg">
               {formatMoney(expenseMinor, currency)}
               <span
                 className="flex h-5 w-5 items-center justify-center rounded-full"
@@ -221,7 +221,7 @@ export function CashflowSummaryHeader({
             >
               Доходы
             </div>
-            <div className="mt-0.5 flex items-center gap-1.5 font-display text-base tabular-nums text-black sm:text-lg">
+            <div className="mt-0.5 flex items-center gap-1.5 font-display text-base tabular-nums text-foreground sm:text-lg">
               {formatMoney(incomeMinor, currency)}
               <span
                 className="flex h-5 w-5 items-center justify-center rounded-full"
@@ -265,17 +265,17 @@ export function CashflowSummaryHeader({
       </div>
       {granularity === "month" ? (
         selectedIsEmptyMonth ? (
-          <p className="mt-2 text-xs text-black/60">
+          <p className="mt-2 text-xs text-muted">
             В этом месяце нет операций. Столбики показаны как пустые.
           </p>
         ) : emptyMonthsHint ? (
-          <p className="mt-2 text-xs text-black/60">
+          <p className="mt-2 text-xs text-muted">
             Месяцы без операций: {emptyMonthsHint}
           </p>
         ) : null
       ) : null}
       {plusSummary ? (
-        <p className="mt-2 text-sm font-medium text-black/75">{plusSummary}</p>
+        <p className="mt-2 text-sm font-medium text-muted">{plusSummary}</p>
       ) : null}
     </div>
   );

@@ -96,9 +96,9 @@ export function CategoriesPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <GlassCard className="space-y-4">
-        <h2 className="font-display text-xl">Новая категория</h2>
+    <div className="space-y-4">
+      <GlassCard className="space-y-3">
+        <h2 className="font-display text-lg">Новая категория</h2>
         <div>
           <Label>Название</Label>
           <Input
@@ -109,16 +109,16 @@ export function CategoriesPage() {
         </div>
         <div>
           <Label>Иконка</Label>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {ICON_OPTIONS.map((icon) => (
               <button
                 key={icon}
                 type="button"
                 onClick={() => setForm({ ...form, icon })}
-                className={`flex h-10 w-10 items-center justify-center rounded-2xl border ${
+                className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
                   form.icon === icon
-                    ? "border-black/90 bg-[#d8fb88]"
-                    : "border-black/70 bg-[#fffdf5]"
+                    ? "border-accent/40 bg-accent/10 text-accent"
+                    : "border-border bg-surface text-muted hover:text-foreground"
                 }`}
               >
                 <CategoryIcon name={icon} className="h-4 w-4" />
@@ -160,13 +160,13 @@ export function CategoriesPage() {
           Создать
         </Button>
         {mutationError && (
-          <p className="text-sm text-rose-600">{mutationError}</p>
+          <p className="text-sm text-danger">{mutationError}</p>
         )}
       </GlassCard>
 
       {categoriesQuery.isPending && (
         <GlassCard>
-          <p className="text-sm text-black/60">Загрузка категорий...</p>
+          <p className="text-sm text-muted">Загрузка категорий...</p>
         </GlassCard>
       )}
       {categoriesQuery.isError && (
@@ -178,7 +178,7 @@ export function CategoriesPage() {
           onRetry={() => void categoriesQuery.refetch()}
         />
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((cat) => {
           const hasPrompt = Boolean(cat.prompt?.trim());
           return (
@@ -187,26 +187,25 @@ export function CategoriesPage() {
               type="button"
               onClick={() => openCategory(cat)}
               className={cn(
-                "flex items-center gap-3 rounded-2xl border-2 border-black/90 bg-[#fffdf5] p-3 text-left shadow-[0_5px_0_rgba(0,0,0,0.82)] transition",
-                "hover:-translate-y-0.5 hover:bg-[#fff8e6] active:translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.82)]",
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/35",
-                selectedId === cat.id && "bg-[#d8fb88]",
+                "flex items-center gap-3 rounded-xl border border-border bg-surface p-2.5 text-left transition",
+                "hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40",
+                selectedId === cat.id && "border-accent/40 bg-accent/5",
               )}
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-black/90 bg-[#ffe8b8]">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
                 <CategoryIcon
                   name={resolveCategoryIconName({
                     icon: cat.icon,
                     categoryName: cat.name,
                   })}
-                  className="h-5 w-5"
+                  className="h-4 w-4"
                 />
               </div>
               <div className="min-w-0 flex-1">
-                <div className="truncate font-medium text-black">
+                <div className="truncate text-sm font-medium text-foreground">
                   {cat.name}
                 </div>
-                <div className="mt-0.5 truncate text-xs text-black/50">
+                <div className="mt-0.5 truncate text-xs text-muted">
                   {hasPrompt ? "Промпт задан" : "Без промпта"}
                 </div>
               </div>
@@ -226,13 +225,13 @@ export function CategoriesPage() {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-black/90 bg-[#ffe8b8]">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
                     <CategoryIcon
                       name={resolveCategoryIconName({
                         icon: selected.icon,
                         categoryName: selected.name,
                       })}
-                      className="h-5 w-5"
+                      className="h-4 w-4"
                     />
                   </div>
                   <div>

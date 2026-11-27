@@ -52,7 +52,7 @@ export function ChartTooltipShell({
 }) {
   return (
     <div className={CHART_TOOLTIP_CLASS}>
-      <div className={cn("mb-1 font-medium text-black", titleClassName)}>
+      <div className={cn("mb-1 font-medium text-foreground", titleClassName)}>
         {title}
       </div>
       {children}
@@ -72,15 +72,13 @@ export function ChartInsightCard({
   badgeClassName?: string;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-black/90 bg-[#fff6be] px-4 py-3 shadow-[0_4px_0_rgba(0,0,0,0.75)]">
-      <div className="font-medium text-black">{title}</div>
-      {detail ? (
-        <div className="mt-1 text-sm text-black/65">{detail}</div>
-      ) : null}
+    <div className="rounded-lg border border-border bg-background px-3 py-2.5">
+      <div className="font-medium text-foreground">{title}</div>
+      {detail ? <div className="mt-1 text-sm text-muted">{detail}</div> : null}
       {badge != null ? (
         <div
           className={cn(
-            "mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium",
+            "mt-2 inline-flex rounded-md px-2 py-0.5 text-xs font-medium",
             badgeClassName,
           )}
         >

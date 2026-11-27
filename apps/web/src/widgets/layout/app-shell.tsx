@@ -9,9 +9,13 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/features/auth/model/auth-context";
 import { Button } from "@/shared/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/shared/ui/sheet";
 import { cn } from "@/shared/lib/cn";
-import { themeAsset } from "@/shared/lib/runtime-config";
 
 const links = [
   { to: "/", label: "Обзор", icon: LayoutDashboard, end: true },
@@ -28,7 +32,7 @@ function NavItems({
   className?: string;
 }) {
   return (
-    <nav className={cn("flex gap-2", className)}>
+    <nav className={cn("flex gap-1", className)}>
       {links.map(({ to, label, icon: Icon, end }) => (
         <NavLink
           key={to}
@@ -37,10 +41,10 @@ function NavItems({
           onClick={onNavigate}
           className={({ isActive }) =>
             cn(
-              "inline-flex items-center gap-2 rounded-2xl border-2 border-black/90 px-3 py-2 text-sm font-semibold transition",
+              "inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               isActive
-                ? "bg-[#d8fb88] text-black shadow-[0_4px_0_rgba(0,0,0,0.85)]"
-                : "bg-[#fff6be] text-black shadow-[0_4px_0_rgba(0,0,0,0.85)] hover:bg-[#ffef93]",
+                ? "bg-accent/10 text-accent"
+                : "text-muted hover:bg-background hover:text-foreground",
             )
           }
         >
@@ -55,47 +59,29 @@ function NavItems({
 export function AppShell() {
   const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const jakeBg = themeAsset("jake.png");
-  const finnBg = themeAsset("finn.png");
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div className="pointer-events-none absolute inset-0">
-        <img
-          src={jakeBg}
-          alt=""
-          aria-hidden="true"
-          className="absolute -left-8 bottom-6 w-28 opacity-20 md:-left-2 md:bottom-10 md:w-44"
-        />
-        <img
-          src={finnBg}
-          alt=""
-          aria-hidden="true"
-          className="absolute -right-6 top-20 w-24 opacity-20 md:right-0 md:top-24 md:w-40"
-        />
-        <div className="absolute left-6 top-8 h-20 w-20 rounded-full border-2 border-black/20 bg-[#ffd8e5]" />
-        <div className="absolute right-8 top-24 h-14 w-14 rounded-full border-2 border-black/20 bg-[#c8f6ff]" />
-        <div className="absolute bottom-12 left-1/3 h-16 w-16 rounded-full border-2 border-black/20 bg-[#ffe8b8]" />
-      </div>
-
-      <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col gap-4 px-2 py-4 md:gap-6 md:px-8 md:py-6">
-        <header className="flex items-center justify-between gap-3 rounded-[28px] border-2 border-black/90 bg-[#fffdf5] px-4 py-3 shadow-[0_6px_0_rgba(0,0,0,0.85)] md:gap-4 md:px-5 md:py-4">
+    <div className="min-h-screen bg-background">
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col gap-3 px-3 py-3 md:px-6 md:py-4">
+        <header className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2.5 md:px-4">
           <div className="min-w-0">
-            <div className="font-display text-xl tracking-tight text-black md:text-2xl">
+            <div className="font-display text-lg tracking-tight text-foreground md:text-xl">
               MoneyFlow
             </div>
-            <div className="truncate text-sm text-black/60">{user?.name}</div>
+            <div className="truncate text-xs text-muted md:text-sm">
+              {user?.name}
+            </div>
           </div>
 
-          <div className="hidden items-center gap-3 md:flex">
+          <div className="hidden items-center gap-2 md:flex">
             <NavItems className="flex-wrap" />
-            <Button variant="secondary" size="sm" onClick={() => void logout()}>
+            <Button variant="ghost" size="sm" onClick={() => void logout()}>
               Выйти
             </Button>
           </div>
 
-          <Popover open={menuOpen} onOpenChange={setMenuOpen}>
-            <PopoverTrigger asChild>
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <SheetTrigger asChild>
               <Button
                 variant="secondary"
                 size="icon"
@@ -104,14 +90,15 @@ export function AppShell() {
               >
                 <Menu className="h-5 w-5" />
               </Button>
-            </PopoverTrigger>
-            <PopoverContent align="end" className="w-56 p-2 md:hidden">
+            </SheetTrigger>
+            <SheetContent className="md:hidden">
+              <SheetTitle className="sr-only">Меню</SheetTitle>
               <NavItems
                 className="flex-col"
                 onNavigate={() => setMenuOpen(false)}
               />
               <Button
-                variant="secondary"
+                variant="ghost"
                 size="sm"
                 className="mt-2 w-full"
                 onClick={() => {
@@ -121,10 +108,10 @@ export function AppShell() {
               >
                 Выйти
               </Button>
-            </PopoverContent>
-          </Popover>
+            </SheetContent>
+          </Sheet>
         </header>
-        <main className="flex-1 pb-10">
+        <main className="flex-1 pb-8">
           <Outlet />
         </main>
       </div>

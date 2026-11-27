@@ -46,8 +46,8 @@ export function SettingsAccountsSection({
 }) {
   return (
     <GlassCard className="space-y-4">
-      <h3 className="font-display text-xl">Счета</h3>
-      <p className="text-sm text-black/65">
+      <h3 className="font-display text-lg">Счета</h3>
+      <p className="text-sm text-muted">
         Стартовый баланс задаётся отдельно на каждый счёт. `matchHint` помогает
         ИИ распознавать счет по скринам банка (например: `Т-Банк, Tinkoff,
         *1234`).
@@ -83,7 +83,7 @@ export function SettingsAccountsSection({
           return (
             <div
               key={account.id}
-              className="grid gap-2 rounded-2xl border border-black/10 bg-white/50 p-3 md:grid-cols-[1.2fr_1.2fr_1fr_auto_auto]"
+              className="grid gap-2 rounded-lg border border-border bg-background p-2.5 md:grid-cols-[1.2fr_1.2fr_1fr_auto_auto]"
             >
               <Input
                 value={draft.name}
@@ -132,7 +132,7 @@ export function SettingsAccountsSection({
         })}
       </div>
       {accountError ? (
-        <p className="text-sm text-rose-600">{accountError}</p>
+        <p className="text-sm text-danger">{accountError}</p>
       ) : null}
     </GlassCard>
   );

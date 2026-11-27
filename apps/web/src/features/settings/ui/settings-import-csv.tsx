@@ -31,9 +31,9 @@ export function SettingsImportCsv({
   onImport: () => void;
 }) {
   return (
-    <GlassCard className="space-y-4">
-      <h3 className="font-display text-xl">Импорт CSV через ИИ</h3>
-      <p className="text-sm text-black/65">
+    <GlassCard className="space-y-3">
+      <h3 className="font-display text-lg">Импорт CSV через ИИ</h3>
+      <p className="text-sm text-muted">
         Импорт добавляет новые транзакции без дедупликации. Категории создаются
         автоматически, если подходящих нет.
       </p>
@@ -48,26 +48,26 @@ export function SettingsImportCsv({
           }}
         />
         {csvFile && (
-          <p className="mt-1 text-xs text-black/55">
+          <p className="mt-1 text-xs text-muted">
             Выбран файл: {csvFile.name}
           </p>
         )}
       </div>
       <button
         type="button"
-        className="flex items-center gap-2 text-sm text-black/80"
+        className="flex items-center gap-2 text-sm text-foreground"
         aria-pressed={showImportPrompt}
         onClick={onTogglePrompt}
       >
         <span
           className={cn(
-            "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2",
+            "flex h-5 w-5 shrink-0 items-center justify-center rounded border",
             showImportPrompt
-              ? "border-black bg-[#d8fb88] text-black"
-              : "border-black/30 bg-white text-transparent",
+              ? "border-accent bg-accent/10 text-accent"
+              : "border-border bg-surface text-transparent",
           )}
         >
-          <CheckSquare className="h-4 w-4" />
+          <CheckSquare className="h-3.5 w-3.5" />
         </span>
         Расширить промпт для этого импорта
       </button>
@@ -85,9 +85,9 @@ export function SettingsImportCsv({
       <Button disabled={!csvFile || isPending} onClick={onImport}>
         {isPending ? "Импортируем..." : "Импортировать CSV"}
       </Button>
-      {csvError && <p className="text-sm text-rose-600">{csvError}</p>}
+      {csvError && <p className="text-sm text-danger">{csvError}</p>}
       {csvResult && (
-        <div className="space-y-1 text-sm text-black/75">
+        <div className="space-y-1 text-sm text-muted">
           <p>Строк всего: {csvResult.totalRows}</p>
           <p>Распознано ИИ: {csvResult.parsed}</p>
           <p>Сохранено: {csvResult.saved}</p>

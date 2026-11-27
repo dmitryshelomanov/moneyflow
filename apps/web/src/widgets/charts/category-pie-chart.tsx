@@ -9,16 +9,16 @@ import {
 import { cn } from "@/shared/lib/cn";
 
 const COLORS = [
-  "#ff6ea9",
-  "#6ce85e",
-  "#d8aef2",
-  "#77b7f5",
-  "#ffe88f",
-  "#5bd7d3",
-  "#f188a4",
-  "#d8fb88",
-  "#ffbe7a",
-  "#aeb8ff",
+  "#4F6BED",
+  "#0f766e",
+  "#E67E22",
+  "#64748b",
+  "#7c3aed",
+  "#0891b2",
+  "#db2777",
+  "#65a30d",
+  "#d97706",
+  "#475569",
 ];
 
 const RADIAN = Math.PI / 180;
@@ -194,12 +194,12 @@ function CategoryListRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full min-w-0 items-start gap-3 rounded-2xl border-2 border-black/70 bg-[#fff6be] px-3 py-2.5 text-left shadow-[0_3px_0_rgba(0,0,0,0.75)] transition hover:bg-[#ffef93]",
-        active && "border-black/90 bg-[#d8fb88]",
+        "flex w-full min-w-0 items-start gap-2.5 rounded-lg border border-border bg-background px-2.5 py-2 text-left transition hover:bg-surface",
+        active && "border-accent/40 bg-accent/5",
       )}
     >
       <span
-        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-black/10"
+        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border"
         style={{
           backgroundColor: `${slice.color}2b`,
           color: darkenHexColor(slice.color),
@@ -213,18 +213,18 @@ function CategoryListRow({
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
-          <span className="break-words text-sm font-medium leading-snug text-black">
+          <span className="break-words text-sm font-medium leading-snug text-foreground">
             {slice.name}
           </span>
-          <span className="shrink-0 pt-0.5 text-xs tabular-nums text-black/55">
+          <span className="shrink-0 pt-0.5 text-xs tabular-nums text-muted">
             {share}%
           </span>
         </div>
-        <div className="mt-1 text-sm font-semibold tabular-nums text-black">
+        <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
           {formatMoney(slice.totalMinor, currency)}
         </div>
         {monthSpan > 2 ? (
-          <div className="mt-0.5 text-xs tabular-nums text-black/55">
+          <div className="mt-0.5 text-xs tabular-nums text-muted">
             ≈ {formatMoney(Math.round(slice.totalMinor / monthSpan), currency)}
             /мес
           </div>
@@ -313,7 +313,7 @@ export function CategoryPieChart({
 
   if (slices.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-sm text-black/55 sm:h-64 md:h-72">
+      <div className="flex h-56 items-center justify-center text-sm text-muted sm:h-64 md:h-72">
         {emptyLabel}
       </div>
     );
@@ -374,16 +374,16 @@ export function CategoryPieChart({
                   />
                   <span className="truncate">{selected.name}</span>
                 </div>
-                <div className="mt-1 font-display text-lg leading-tight tabular-nums text-black sm:text-xl md:text-2xl">
+                <div className="mt-1 font-display text-lg leading-tight tabular-nums text-foreground sm:text-xl md:text-2xl">
                   {formatMoney(selected.totalMinor, currency)}
                 </div>
               </>
             ) : (
               <>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/45 md:text-[11px]">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted md:text-[11px]">
                   Итого
                 </div>
-                <div className="mt-1 font-display text-lg leading-tight tabular-nums text-black sm:text-xl md:text-2xl">
+                <div className="mt-1 font-display text-lg leading-tight tabular-nums text-foreground sm:text-xl md:text-2xl">
                   {formatMoney(totalMinor, currency)}
                 </div>
               </>
@@ -415,7 +415,7 @@ export function CategoryPieChart({
           <button
             type="button"
             onClick={() => setListExpanded((prev) => !prev)}
-            className="w-full rounded-2xl border-2 border-dashed border-black/40 bg-transparent px-3 py-2.5 text-sm font-medium text-black/70 transition hover:border-black/60 hover:bg-[#fff6be]/50 hover:text-black md:col-span-2"
+            className="w-full rounded-lg border border-dashed border-border bg-transparent px-3 py-2 text-sm font-medium text-muted transition hover:border-accent/40 hover:bg-background hover:text-foreground md:col-span-2"
           >
             {listExpanded ? "Скрыть" : `Показать еще · ${hiddenCount}`}
           </button>

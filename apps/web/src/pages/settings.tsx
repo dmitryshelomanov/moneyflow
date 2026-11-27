@@ -11,20 +11,20 @@ export function SettingsPage() {
   if (queries.settingsQuery.isPending && !state.settings) {
     return (
       <GlassCard className="mx-auto max-w-2xl">
-        <p className="text-sm text-black/60">Загрузка настроек...</p>
+        <p className="text-sm text-muted">Загрузка настроек...</p>
       </GlassCard>
     );
   }
   if (!state.settings) {
     return (
       <GlassCard className="mx-auto max-w-2xl">
-        <p className="text-sm text-rose-600">Не удалось загрузить настройки</p>
+        <p className="text-sm text-danger">Не удалось загрузить настройки</p>
       </GlassCard>
     );
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-5">
+    <div className="mx-auto max-w-2xl space-y-4">
       <SettingsGeneralForm
         settings={state.settings}
         isSaving={mutations.updateSettingsMutation.isPending}
@@ -80,7 +80,7 @@ export function SettingsPage() {
         onImport={() => void actions.importCsv()}
       />
 
-      <p className="text-xs text-black/45">Версия {__APP_VERSION__}</p>
+      <p className="text-xs text-muted">Версия {__APP_VERSION__}</p>
     </div>
   );
 }

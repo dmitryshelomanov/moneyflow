@@ -10,15 +10,15 @@ export const CHART = {
   balance: "#22c55e",
   leftover: "#334155",
   ratio: "#6B7280",
-  grid: "rgba(148,163,184,0.2)",
+  grid: "rgba(148,163,184,0.25)",
   tick: {
     fontSize: 11,
-    fill: "rgba(0,0,0,0.4)",
+    fill: "rgba(100,116,139,0.9)",
     fontFamily:
       'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
   },
   heat: [
-    "bg-[#f4ede4]",
+    "bg-[#f1f5f9]",
     "bg-[#f5c9a0]",
     "bg-[#f0a05a]",
     "bg-[#e67e22]",
@@ -33,4 +33,4 @@ export const CHART_GRID = {
 } as const;
 
 export const CHART_TOOLTIP_CLASS =
-  "rounded-2xl border-2 border-black/90 bg-[#fffdf5] px-3 py-2 text-sm shadow-[0_4px_0_rgba(0,0,0,0.8)]";
+  "rounded-lg border border-border bg-surface px-3 py-2 text-sm shadow-sm";

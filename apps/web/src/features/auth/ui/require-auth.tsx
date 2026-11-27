@@ -6,7 +6,7 @@ export function RequireAuth() {
   const { user, loading, sessionError, retrySession } = useAuth();
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-black/55">
+      <div className="flex min-h-screen items-center justify-center text-muted">
         Загрузка…
       </div>
     );

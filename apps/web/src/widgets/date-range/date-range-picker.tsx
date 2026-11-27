@@ -204,7 +204,7 @@ export function DateRangePicker({
             className,
           )}
         >
-          <CalendarIcon className="size-4 text-black/65" />
+          <CalendarIcon className="size-4 text-muted" />
           <span className="truncate">
             {formatRangeLabel(selected.from, selected.to)}
           </span>
@@ -225,10 +225,8 @@ export function DateRangePicker({
                 pickDraftDate(triggerDate);
               }}
             />
-            <div className="flex items-center justify-between gap-3 border-t border-black/10 px-3 py-3">
-              <p className="min-w-0 truncate text-xs text-black/60">
-                {draftHint}
-              </p>
+            <div className="flex items-center justify-between gap-3 border-t border-border px-3 py-2.5">
+              <p className="min-w-0 truncate text-xs text-muted">{draftHint}</p>
               <Button
                 type="button"
                 size="sm"
@@ -242,7 +240,7 @@ export function DateRangePicker({
               </Button>
             </div>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 border-t border-black/10 p-3 sm:flex sm:w-40 sm:shrink-0 sm:flex-col sm:gap-1.5 sm:border-t-0 sm:border-l">
+          <div className="grid grid-cols-3 gap-1 border-t border-border p-2.5 sm:flex sm:w-36 sm:shrink-0 sm:flex-col sm:gap-1 sm:border-t-0 sm:border-l">
             {presets.map((preset) => {
               const active = activePresetId === preset.id;
               return (
@@ -251,10 +249,10 @@ export function DateRangePicker({
                   type="button"
                   onClick={() => applyRange(preset.range())}
                   className={cn(
-                    "rounded-full px-2.5 py-1.5 text-center text-xs font-medium transition sm:text-left",
+                    "rounded-lg px-2.5 py-1.5 text-center text-xs font-medium transition sm:text-left",
                     active
-                      ? "border-2 border-black/90 bg-[#d8fb88] text-black shadow-[0_3px_0_rgba(0,0,0,0.8)]"
-                      : "border-2 border-black/60 bg-[#fff6be] text-black/70 hover:bg-[#ffef93]",
+                      ? "bg-accent/10 text-accent"
+                      : "text-muted hover:bg-background hover:text-foreground",
                   )}
                 >
                   {preset.label}

@@ -14,8 +14,8 @@ export function AdvicePeriodHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div>
-        <h2 className="font-display text-xl text-black">{title}</h2>
-        <p className="text-xs text-black/55">
+        <h2 className="font-display text-lg text-foreground">{title}</h2>
+        <p className="text-xs text-muted">
           Период: {from} - {to}
         </p>
       </div>

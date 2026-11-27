@@ -76,8 +76,8 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <DateRangePicker
             from={state.from}
@@ -89,25 +89,25 @@ export function DashboardPage() {
           />
           <button
             type="button"
-            className="flex h-11 min-w-0 max-w-full items-center justify-between gap-2 rounded-2xl border-2 border-black/90 bg-[#fffdf5] px-4 text-sm text-black shadow-[0_3px_0_rgba(0,0,0,0.8)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 sm:max-w-[16rem]"
+            className="flex h-9 min-w-0 max-w-full items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 sm:max-w-[16rem]"
             onClick={() => setAccountOpen(true)}
           >
             <span className="truncate">{selectedAccountName}</span>
-            <ChevronDown className="h-4 w-4 shrink-0 text-black/60" />
+            <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
           </button>
           {state.isLongRange ? (
             <div
               role="group"
               aria-label="Группировка"
-              className="flex h-11 items-center rounded-2xl border-2 border-black/90 bg-[#fffdf5] p-1 shadow-[0_3px_0_rgba(0,0,0,0.8)]"
+              className="flex h-9 items-center rounded-lg border border-border bg-surface p-0.5"
             >
               <button
                 type="button"
                 className={cn(
-                  "h-full rounded-xl px-3 text-xs font-semibold transition",
+                  "h-full rounded-md px-2.5 text-xs font-medium transition",
                   state.longRangeGranularity === "year"
-                    ? "bg-[#5bd7d3] text-black"
-                    : "text-black/55 hover:text-black",
+                    ? "bg-accent/10 text-accent"
+                    : "text-muted hover:text-foreground",
                 )}
                 onClick={() => actions.setLongRangeGranularity("year")}
               >
@@ -116,10 +116,10 @@ export function DashboardPage() {
               <button
                 type="button"
                 className={cn(
-                  "h-full rounded-xl px-3 text-xs font-semibold transition",
+                  "h-full rounded-md px-2.5 text-xs font-medium transition",
                   state.longRangeGranularity === "month"
-                    ? "bg-[#5bd7d3] text-black"
-                    : "text-black/55 hover:text-black",
+                    ? "bg-accent/10 text-accent"
+                    : "text-muted hover:text-foreground",
                 )}
                 onClick={() => actions.setLongRangeGranularity("month")}
               >
@@ -171,18 +171,18 @@ export function DashboardPage() {
         </div>
       </div>
       {aiPulse.error && (
-        <p className="text-sm text-rose-600">
+        <p className="text-sm text-danger">
           {getErrorMessage(aiPulse.error, "Не удалось получить оценку")}
         </p>
       )}
       {aiSavings.error && (
-        <p className="text-sm text-rose-600">
+        <p className="text-sm text-danger">
           {getErrorMessage(aiSavings.error, "Не удалось получить советы")}
         </p>
       )}
       {queries.dashboardQuery.isPending && !state.summary && (
         <GlassCard>
-          <p className="text-sm text-black/60">Загрузка данных дашборда...</p>
+          <p className="text-sm text-muted">Загрузка данных дашборда...</p>
         </GlassCard>
       )}
       {queries.dashboardQuery.isError && (
@@ -236,9 +236,9 @@ export function DashboardPage() {
         />
       </GlassCard>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         <GlassCard>
-          <h2 className="mb-4 font-display text-lg text-black md:text-xl">
+          <h2 className="mb-3 font-display text-base text-foreground md:text-lg">
             Доходы по категориям
           </h2>
           <CategoryPieChart
@@ -256,7 +256,7 @@ export function DashboardPage() {
           />
         </GlassCard>
         <GlassCard>
-          <h2 className="mb-4 font-display text-lg text-black md:text-xl">
+          <h2 className="mb-3 font-display text-base text-foreground md:text-lg">
             Расходы по категориям
           </h2>
           <CategoryPieChart
@@ -275,7 +275,7 @@ export function DashboardPage() {
         </GlassCard>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-2">
         <GlassCard>
           <ParetoChart items={state.expensePareto} currency={currency} />
         </GlassCard>
@@ -360,7 +360,7 @@ export function DashboardPage() {
               {mutations.parseMutation.isPending ? "Разбираю..." : "Разобрать"}
             </Button>
             {state.message ? (
-              <p className="text-sm text-black/65">{state.message}</p>
+              <p className="text-sm text-muted">{state.message}</p>
             ) : null}
           </div>
         </DialogContent>

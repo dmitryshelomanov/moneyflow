@@ -4,11 +4,22 @@
 @theme {
   --font-sans: "Geist Variable", "Segoe UI", sans-serif;
   --font-display: "Geist Variable", "Segoe UI", sans-serif;
+
+  --color-background: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-muted: #64748b;
+  --color-foreground: #0f172a;
+  --color-accent: #0f766e;
+  --color-accent-foreground: #ffffff;
+  --color-danger: #dc2626;
+  --color-income: #4f6bed;
+  --color-expense: #e67e22;
 }
 
 :root {
-  color: #111111;
-  background: linear-gradient(135deg, #f8f8ef 0%, #eef6ee 45%, #f6f3e9 100%);
+  color: var(--color-foreground);
+  background: var(--color-background);
   font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -19,11 +30,8 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at 20% 15%, #ffe8b8 0 7%, transparent 7.5%),
-    radial-gradient(circle at 88% 18%, #c8f6ff 0 6.5%, transparent 7%),
-    radial-gradient(circle at 76% 78%, #ffd1de 0 8%, transparent 8.5%),
-    linear-gradient(135deg, #f8f8ef 0%, #eef6ee 45%, #f6f3e9 100%);
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
 
 #root {

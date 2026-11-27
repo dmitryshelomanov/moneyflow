@@ -138,8 +138,8 @@ export function TransactionsList({
   return (
     <>
       <GlassCard className="overflow-anchor-none overflow-hidden p-0">
-        <div className="flex items-center justify-between gap-3 border-b border-black/10 px-4 py-3 md:px-5">
-          <div className="text-sm font-medium text-black/75">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-3 py-2.5 md:px-4">
+          <div className="text-sm font-medium text-muted">
             {selectionMode ? `Выбрано: ${selectedCount}` : "Операции"}
           </div>
           <Button
@@ -151,13 +151,13 @@ export function TransactionsList({
           </Button>
         </div>
         {selectionMode ? (
-          <div className="space-y-2 border-b border-black/10 px-4 py-3 md:px-5">
+          <div className="space-y-2 border-b border-border px-3 py-2.5 md:px-4">
             <div className="flex flex-wrap items-center gap-2">
               <Combobox
                 value={bulkCategoryValue}
                 options={categoryOptions}
                 disabled={isBulkUpdating}
-                className="h-9 min-w-[13rem] rounded-xl border border-black/20 bg-white px-3 py-1.5 text-sm shadow-none"
+                className="h-9 min-w-[13rem]"
                 onValueChange={setBulkCategoryValue}
               />
               <Button
@@ -183,29 +183,29 @@ export function TransactionsList({
           </div>
         ) : null}
         {isPending ? (
-          <div className="px-4 py-9 text-center text-black/55 md:px-5 md:py-10">
+          <div className="px-3 py-8 text-center text-muted md:px-4">
             Загрузка…
           </div>
         ) : isError ? (
-          <div className="px-4 py-9 text-center text-rose-600 md:px-5 md:py-10">
+          <div className="px-3 py-8 text-center text-danger md:px-4">
             {errorMessage}
           </div>
         ) : itemsCount === 0 ? (
-          <div className="px-4 py-9 text-center text-black/55 md:px-5 md:py-10">
+          <div className="px-3 py-8 text-center text-muted md:px-4">
             {emptyStateMessage}
           </div>
         ) : (
-          <div className="divide-y divide-black/10">
+          <div className="divide-y divide-border">
             {showTotals ? (
-              <div className="flex flex-wrap items-baseline justify-between gap-3 px-4 py-3 md:px-5 md:py-3.5">
-                <div className="text-sm font-medium text-black/70">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 px-3 py-2.5 md:px-4">
+                <div className="text-sm font-medium text-muted">
                   Итого по загруженным
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm tabular-nums">
-                  <div className="text-emerald-700">
+                  <div className="text-income">
                     Доход: {formatSignedMoney(incomeTotalMinor, currency)}
                   </div>
-                  <div className="text-rose-600">
+                  <div className="text-expense">
                     Расход: {formatSignedMoney(-expenseTotalMinor, currency)}
                   </div>
                 </div>
@@ -213,20 +213,20 @@ export function TransactionsList({
             ) : null}
             {groups.map((group) => (
               <section key={group.key}>
-                <div className="flex items-baseline justify-between gap-3 px-4 pb-1 pt-4 md:px-5 md:pt-5">
-                  <h3 className="text-[15px] font-semibold tracking-tight text-black">
+                <div className="flex items-baseline justify-between gap-3 px-3 pb-1 pt-3 md:px-4">
+                  <h3 className="text-sm font-semibold tracking-tight text-foreground">
                     {group.label}
                   </h3>
                   <div
                     className={cn(
                       "text-sm tabular-nums",
-                      group.total > 0 ? "text-emerald-700" : "text-black/40",
+                      group.total > 0 ? "text-emerald-700" : "text-muted",
                     )}
                   >
                     {formatSignedMoney(group.total, group.currency)}
                   </div>
                 </div>
-                <div className="divide-y divide-black/10">
+                <div className="divide-y divide-border">
                   {group.txs.map((tx) => {
                     const cat = tx.categoryId ? catMap[tx.categoryId] : null;
                     const accountName =
@@ -243,45 +243,40 @@ export function TransactionsList({
                     return (
                       <div
                         key={tx.id}
-                        className="flex items-center justify-between gap-3 px-4 py-3 md:gap-4 md:px-5 md:py-3.5"
+                        className="flex items-center justify-between gap-3 px-3 py-2.5 md:gap-4 md:px-4"
                       >
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
                           {selectionMode ? (
                             <button
                               type="button"
                               aria-label="Выбрать операцию"
                               className={cn(
-                                "flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2",
+                                "flex h-5 w-5 shrink-0 items-center justify-center rounded border",
                                 isSelected
-                                  ? "border-black bg-[#d8fb88] text-black"
-                                  : "border-black/30 bg-white text-transparent",
+                                  ? "border-accent bg-accent/10 text-accent"
+                                  : "border-border bg-surface text-transparent",
                               )}
                               onClick={() => onToggleSelected(tx.id)}
                             >
-                              <CheckSquare className="h-4 w-4" />
+                              <CheckSquare className="h-3.5 w-3.5" />
                             </button>
                           ) : null}
-                          <div
-                            className={cn(
-                              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full",
-                              "bg-[#ffe8b8] border-2 border-black/90",
-                            )}
-                          >
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
                             <CategoryIcon
                               name={iconName}
-                              className={cn("h-5 w-5", "text-black/70")}
+                              className="h-4 w-4"
                             />
                           </div>
                           <div className="min-w-0">
-                            <div className="break-words font-medium text-black">
+                            <div className="break-words text-sm font-medium text-foreground">
                               {cat?.name ?? "Без категории"}
                             </div>
                             {tx.note ? (
-                              <div className="break-words whitespace-normal text-xs text-black/70">
+                              <div className="break-words whitespace-normal text-xs text-muted">
                                 {tx.note}
                               </div>
                             ) : null}
-                            <div className="truncate text-xs text-black/55">
+                            <div className="truncate text-xs text-muted">
                               {isIncome ? "Доход" : "Расход"}
                               {" · "}
                               {selectionMode ? (
@@ -289,7 +284,7 @@ export function TransactionsList({
                               ) : (
                                 <button
                                   type="button"
-                                  className="underline decoration-black/25 underline-offset-2 hover:text-black"
+                                  className="underline decoration-border underline-offset-2 hover:text-foreground"
                                   onClick={() => setEditingTx(tx)}
                                 >
                                   {accountName}
@@ -300,11 +295,11 @@ export function TransactionsList({
                             </div>
                           </div>
                         </div>
-                        <div className="flex shrink-0 items-center gap-3">
+                        <div className="flex shrink-0 items-center gap-2">
                           <div
                             className={cn(
-                              "flex items-center gap-1 text-right text-[15px] font-semibold tabular-nums",
-                              isIncome ? "text-emerald-600" : "text-rose-600",
+                              "flex items-center gap-1 text-right text-sm font-semibold tabular-nums",
+                              isIncome ? "text-income" : "text-expense",
                             )}
                           >
                             {isIncome ? (
@@ -355,24 +350,24 @@ export function TransactionsList({
           </div>
         )}
         {bulkUpdateError ? (
-          <div className="px-4 py-3 text-sm text-rose-600 md:px-5">
+          <div className="px-3 py-2.5 text-sm text-danger md:px-4">
             {bulkUpdateError}
           </div>
         ) : null}
         {updateAccountError ? (
-          <div className="px-4 py-3 text-sm text-rose-600 md:px-5">
+          <div className="px-3 py-2.5 text-sm text-danger md:px-4">
             {updateAccountError}
           </div>
         ) : null}
         {deleteError ? (
-          <div className="px-4 py-3 text-sm text-rose-600 md:px-5">
+          <div className="px-3 py-2.5 text-sm text-danger md:px-4">
             {deleteError}
           </div>
         ) : null}
         {!isPending &&
         !isError &&
         (hasNextPage || isFetchingNextPage || itemsCount > 0) ? (
-          <div className="px-4 py-3 text-center text-sm text-black/55 md:px-5">
+          <div className="px-3 py-2.5 text-center text-sm text-muted md:px-4">
             {isFetchingNextPage
               ? "Подгружаем…"
               : !hasNextPage
@@ -396,7 +391,7 @@ export function TransactionsList({
               Выберите счет для этой операции
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-2">
+          <div className="space-y-1">
             {accounts.map((account) => {
               const isActive = account.id === editingAccountId;
               return (
@@ -405,10 +400,10 @@ export function TransactionsList({
                   type="button"
                   disabled={isUpdatingAccount}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-2xl border-2 px-4 py-3 text-left text-sm transition",
+                    "flex w-full items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition",
                     isActive
-                      ? "border-black bg-[#d8fb88]"
-                      : "border-black/20 bg-white hover:border-black/50",
+                      ? "border-accent/30 bg-accent/10"
+                      : "border-transparent hover:bg-background",
                     isUpdatingAccount && "opacity-60",
                   )}
                   onClick={async () => {
@@ -425,7 +420,7 @@ export function TransactionsList({
                   }}
                 >
                   <span className="font-medium">{account.name}</span>
-                  {isActive ? <Check className="h-4 w-4" /> : null}
+                  {isActive ? <Check className="h-4 w-4 text-accent" /> : null}
                 </button>
               );
             })}

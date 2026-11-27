@@ -13,9 +13,9 @@ export function SettingsBotHistory({
   onClear: () => void;
 }) {
   return (
-    <div className="space-y-2 rounded-2xl border border-black/10 bg-white/40 p-3">
+    <div className="space-y-2 rounded-lg border border-border bg-background p-3">
       <Label>История чата бота</Label>
-      <p className="text-xs text-black/55">
+      <p className="text-xs text-muted">
         Удаляет в Telegram все отслеженные сообщения вашего чата с ботом, кроме
         первого приветствия. Сообщения до появления этой функции бот удалить не
         сможет.
@@ -23,9 +23,9 @@ export function SettingsBotHistory({
       <Button variant="danger" disabled={isPending} onClick={onClear}>
         {isPending ? "Очищаем..." : "Очистить историю бота"}
       </Button>
-      {error ? <p className="text-sm text-rose-600">{error}</p> : null}
+      {error ? <p className="text-sm text-danger">{error}</p> : null}
       {doneMessage ? (
-        <p className="text-sm text-teal-700">{doneMessage}</p>
+        <p className="text-sm text-accent">{doneMessage}</p>
       ) : null}
     </div>
   );

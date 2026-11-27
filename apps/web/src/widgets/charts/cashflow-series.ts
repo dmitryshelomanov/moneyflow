@@ -54,21 +54,21 @@ export function cashflowInsightTone(remainPct: number | null) {
   if (remainPct == null)
     return {
       label: "Нет данных",
-      className: "border border-black/30 bg-[#fff2a3] text-black/75",
+      className: "bg-slate-100 text-muted",
     };
   if (remainPct >= 20)
     return {
       label: "Хорошо",
-      className: "border border-black/30 bg-[#5bd7d3] text-black",
+      className: "bg-emerald-50 text-emerald-700",
     };
   if (remainPct >= 0)
     return {
       label: "Нормально",
-      className: "border border-black/30 bg-[#d8fb88] text-black",
+      className: "bg-amber-50 text-amber-700",
     };
   return {
     label: "Минус",
-    className: "border border-black/30 bg-[#f188a4] text-black",
+    className: "bg-red-50 text-danger",
   };
 }
 

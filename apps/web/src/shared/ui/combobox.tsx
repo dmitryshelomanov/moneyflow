@@ -61,15 +61,15 @@ export function Combobox({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            "flex h-11 w-full items-center justify-between rounded-2xl border-2 border-black/90 bg-[#fffdf5] px-4 text-sm text-black shadow-[0_3px_0_rgba(0,0,0,0.8)]",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/30 disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-9 w-full items-center justify-between rounded-lg border border-border bg-surface px-3 text-sm text-foreground",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50",
             className,
           )}
         >
-          <span className={cn("truncate", !selected && "text-black/45")}>
+          <span className={cn("truncate", !selected && "text-muted")}>
             {selected?.label ?? placeholder}
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-black/60" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -84,14 +84,14 @@ export function Combobox({
           inputRef.current?.focus();
         }}
       >
-        <div className="border-b border-black/10 p-2">
+        <div className="border-b border-border p-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-black/40" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             <input
               ref={inputRef}
               value={search}
               placeholder={searchPlaceholder}
-              className="h-9 w-full rounded-xl border-2 border-black/90 bg-[#fffdf5] py-1.5 pl-9 pr-3 text-base text-black outline-none placeholder:text-black/40 focus-visible:ring-2 focus-visible:ring-black/20 md:text-sm"
+              className="h-8 w-full rounded-lg border border-border bg-surface py-1.5 pl-9 pr-3 text-sm text-foreground outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-accent/40"
               onChange={(event) => setSearch(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Escape") {
@@ -104,7 +104,7 @@ export function Combobox({
         </div>
         <div className="max-h-64 overflow-y-auto p-1">
           {filtered.length === 0 ? (
-            <div className="px-3 py-6 text-center text-sm text-black/45">
+            <div className="px-3 py-6 text-center text-sm text-muted">
               {emptyText}
             </div>
           ) : (
@@ -115,8 +115,8 @@ export function Combobox({
                   key={option.value}
                   type="button"
                   className={cn(
-                    "relative flex w-full cursor-default items-center rounded-xl py-2 pl-8 pr-2 text-left text-sm outline-none",
-                    "hover:bg-[#d8fb88] focus:bg-[#d8fb88] focus-visible:bg-[#d8fb88]",
+                    "relative flex w-full cursor-default items-center rounded-lg py-1.5 pl-8 pr-2 text-left text-sm outline-none",
+                    "hover:bg-accent/10 focus:bg-accent/10 focus-visible:bg-accent/10",
                   )}
                   onClick={() => {
                     onValueChange(option.value);
@@ -124,7 +124,7 @@ export function Combobox({
                   }}
                 >
                   {isSelected ? (
-                    <Check className="absolute left-2.5 h-4 w-4" />
+                    <Check className="absolute left-2.5 h-4 w-4 text-accent" />
                   ) : null}
                   <span className="truncate">{option.label}</span>
                 </button>
