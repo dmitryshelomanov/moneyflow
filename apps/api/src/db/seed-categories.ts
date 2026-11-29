@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { newId } from "../auth.js";
 import { db, sqlite } from "./client.js";
 import { categories, settings } from "./schema.js";
 
@@ -61,6 +61,12 @@ export const BASE_CATEGORIES: SeedCategory[] = [
     prompt: "Такси, Яндекс Go, Uber, городские поездки на такси.",
   },
   {
+    name: "Путешествия",
+    icon: "Plane",
+    prompt:
+      "Авиабилеты, отели, турагентства, ж/д билеты, Trip.com, Aviasales, Ostrovok, duty free. Не такси и не городской транспорт.",
+  },
+  {
     name: "Зал",
     icon: "Dumbbell",
     prompt:
@@ -116,14 +122,11 @@ export const DEFAULT_CATEGORIZATION_PROMPT = `Классифицируй тол�
 - Кофе / кофейня / напиток навынос → Развлечения (не Фастфуд).
 - Продукты = супермаркет; Фастфуд = бургеры/пицца/доставка еды без кофе.
 - Такси отдельно от Транспорт (метро/бензин/автобус).
+- Авиабилеты, отели, ж/д, турагентства, duty free → Путешествия (не Транспорт).
 - Красота = салон/косметика; Здоровье = врачи/больницы/процедуры; Аптеки = лекарства.
 - Ипотека отдельно от Переводы/кредиты и от Коммуналка (ЖКХ/свет/вода).
 - Одежда важнее Маркетплейсов, если ясно что куплена одежда.
 - Не создавай новую категорию, если есть близкая существующая.`;
-
-function newId() {
-  return randomBytes(12).toString("hex");
-}
 
 /** Wipe all transactions + categories, then insert base set. */
 export function resetAndSeedBaseCategories() {
