@@ -3,7 +3,9 @@ import {
   useContext,
   useMemo,
   useState,
+  type Dispatch,
   type PropsWithChildren,
+  type SetStateAction,
 } from "react";
 import { periodDefaults } from "@/shared/lib/date";
 
@@ -14,7 +16,7 @@ type PeriodRange = {
 
 type PeriodContextValue = {
   period: PeriodRange;
-  setPeriod: (next: PeriodRange) => void;
+  setPeriod: Dispatch<SetStateAction<PeriodRange>>;
 };
 
 const PeriodContext = createContext<PeriodContextValue | null>(null);

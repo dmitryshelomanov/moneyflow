@@ -30,15 +30,15 @@ export function exportDashboardCsv({
 export function buildTransactionsQuery(params: {
   from: string;
   to: string;
-  type: "income" | "expense";
+  type?: "income" | "expense";
   categoryId?: string;
   accountId?: string;
 }) {
   const search = new URLSearchParams({
     from: params.from,
     to: params.to,
-    type: params.type,
   });
+  if (params.type) search.set("type", params.type);
   if (params.categoryId) search.set("categoryId", params.categoryId);
   if (params.accountId) search.set("accountId", params.accountId);
   return `/transactions?${search.toString()}`;

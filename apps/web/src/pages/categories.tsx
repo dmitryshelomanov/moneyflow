@@ -1,6 +1,11 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Category } from "@moneyflow/shared";
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  formatMoney,
+  type Category,
+  type UpdateCategory,
+} from "@moneyflow/shared";
+import { useNavigate } from "react-router-dom";
 import { categoryApi } from "@/entities/category/api/category-api";
 import {
   CategoryIcon,
@@ -11,8 +16,13 @@ import {
   categoryKeys,
   useCategoriesQuery,
 } from "@/entities/category/model/queries";
+import { statsApi } from "@/entities/stats/api/stats-api";
+import { statsKeys } from "@/entities/stats/model/queries";
+import { buildTransactionsQuery } from "@/features/dashboard/lib/dashboard-actions";
+import { usePeriod } from "@/features/period/model/period-context";
 import { getErrorMessage } from "@/shared/api/http";
 import { cn } from "@/shared/lib/cn";
+import { toIsoRange } from "@/shared/lib/date";
 import { isCoarsePointer } from "@/shared/lib/pointer";
 import { Button } from "@/shared/ui/button";
 import {
@@ -29,70 +39,155 @@ import { Label } from "@/shared/ui/label";
 import { QueryErrorCard } from "@/shared/ui/query-error-card";
 import { Textarea } from "@/shared/ui/textarea";
 
+type CategoryDraft = {
+  name: string;
+  icon: string;
+  prompt: string;
+};
+
+type CategoryPeriodStat = {
+  totalMinor: number;
+  type: "income" | "expense" | null;
+};
+
+function emptyDraft(): CategoryDraft {
+  return { name: "", icon: "Circle", prompt: "" };
+}
+
+function draftFromCategory(cat: Category): CategoryDraft {
+  return {
+    name: cat.name,
+    icon: resolveCategoryIconName({
+      icon: cat.icon,
+      categoryName: cat.name,
+    }),
+    prompt: cat.prompt ?? "",
+  };
+}
+
 export function CategoriesPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { period } = usePeriod();
+  const { from, to } = period;
+  const { fromIso, toIso } = useMemo(() => toIsoRange(from, to), [from, to]);
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [promptDraft, setPromptDraft] = useState("");
-  const [form, setForm] = useState({
-    name: "",
-    icon: "Circle",
-    prompt: "",
-  });
+  const [editDraft, setEditDraft] = useState<CategoryDraft>(emptyDraft);
+  const [form, setForm] = useState(emptyDraft);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
   const categoriesQuery = useCategoriesQuery();
+  const summaryQuery = useQuery({
+    queryKey: [...statsKeys.dashboardRoot, "category-totals", fromIso, toIso],
+    queryFn: () => statsApi.summary(fromIso, toIso),
+  });
 
   const createCategoryMutation = useMutation({
     mutationFn: categoryApi.createCategory,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.all });
+      await queryClient.invalidateQueries({
+        queryKey: statsKeys.dashboardRoot,
+      });
     },
   });
   const deleteCategoryMutation = useMutation({
     mutationFn: categoryApi.deleteCategory,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.all });
+      await queryClient.invalidateQueries({
+        queryKey: statsKeys.dashboardRoot,
+      });
     },
   });
   const updateCategoryMutation = useMutation({
-    mutationFn: ({ id, prompt }: { id: string; prompt: string | null }) =>
-      categoryApi.updateCategory(id, { prompt }),
+    mutationFn: ({ id, body }: { id: string; body: UpdateCategory }) =>
+      categoryApi.updateCategory(id, body),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: categoryKeys.all });
+      await queryClient.invalidateQueries({
+        queryKey: statsKeys.dashboardRoot,
+      });
     },
   });
+
   const items: Category[] = categoriesQuery.data ?? [];
   const selected = items.find((cat) => cat.id === selectedId) ?? null;
+  const currency = summaryQuery.data?.currency ?? "RUB";
+
+  const statsByCategoryId = useMemo(() => {
+    const map = new Map<string, CategoryPeriodStat>();
+    for (const row of summaryQuery.data?.byCategory ?? []) {
+      if (!row.categoryId) continue;
+      const prev = map.get(row.categoryId);
+      if (!prev) {
+        map.set(row.categoryId, { totalMinor: row.total, type: row.type });
+        continue;
+      }
+      map.set(row.categoryId, {
+        totalMinor: prev.totalMinor + row.total,
+        type: prev.type === row.type ? prev.type : null,
+      });
+    }
+    return map;
+  }, [summaryQuery.data?.byCategory]);
 
   function openCategory(cat: Category) {
     setSelectedId(cat.id);
-    setPromptDraft(cat.prompt ?? "");
+    setEditDraft(draftFromCategory(cat));
+    setMutationError(null);
   }
 
   function closeCategory() {
     setSelectedId(null);
-    setPromptDraft("");
+    setEditDraft(emptyDraft());
+    setMutationError(null);
   }
 
-  async function savePrompt() {
-    if (!selected) return;
-    const nextPrompt = promptDraft.trim() || null;
-    const currentPrompt = selected.prompt ?? null;
-    setMutationError(null);
-    if (nextPrompt !== currentPrompt) {
-      try {
-        await updateCategoryMutation.mutateAsync({
-          id: selected.id,
-          prompt: nextPrompt,
-        });
-      } catch (error) {
-        setMutationError(
-          getErrorMessage(error, "Не удалось сохранить категорию"),
-        );
-        return;
-      }
-    }
+  function openCategoryTransactions(cat: Category) {
+    const stat = statsByCategoryId.get(cat.id);
     closeCategory();
+    navigate(
+      buildTransactionsQuery({
+        from,
+        to,
+        categoryId: cat.id,
+        type: stat?.type ?? undefined,
+      }),
+    );
+  }
+
+  async function saveCategory() {
+    if (!selected) return;
+    const nextName = editDraft.name.trim();
+    if (!nextName) {
+      setMutationError("Введите название");
+      return;
+    }
+    const nextIcon = resolveCategoryIconName({
+      icon: editDraft.icon,
+      categoryName: nextName,
+    });
+    const nextPrompt = editDraft.prompt.trim() || null;
+    const body: UpdateCategory = {};
+    if (nextName !== selected.name) body.name = nextName;
+    if (nextIcon !== (selected.icon ?? "Circle")) body.icon = nextIcon;
+    if (nextPrompt !== (selected.prompt ?? null)) body.prompt = nextPrompt;
+
+    setMutationError(null);
+    if (Object.keys(body).length === 0) {
+      closeCategory();
+      return;
+    }
+    try {
+      await updateCategoryMutation.mutateAsync({ id: selected.id, body });
+      closeCategory();
+    } catch (error) {
+      setMutationError(
+        getErrorMessage(error, "Не удалось сохранить категорию"),
+      );
+    }
   }
 
   return (
@@ -149,7 +244,7 @@ export function CategoriesPage() {
                 }),
                 prompt: form.prompt || null,
               });
-              setForm({ name: "", icon: "Circle", prompt: "" });
+              setForm(emptyDraft());
             } catch (error) {
               setMutationError(
                 getErrorMessage(error, "Не удалось создать категорию"),
@@ -159,7 +254,7 @@ export function CategoriesPage() {
         >
           Создать
         </Button>
-        {mutationError && (
+        {mutationError && !selected && (
           <p className="text-sm text-danger">{mutationError}</p>
         )}
       </GlassCard>
@@ -180,7 +275,7 @@ export function CategoriesPage() {
       )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((cat) => {
-          const hasPrompt = Boolean(cat.prompt?.trim());
+          const stat = statsByCategoryId.get(cat.id);
           return (
             <button
               key={cat.id}
@@ -206,7 +301,9 @@ export function CategoriesPage() {
                   {cat.name}
                 </div>
                 <div className="mt-0.5 truncate text-xs text-muted">
-                  {hasPrompt ? "Промпт задан" : "Без промпта"}
+                  {stat
+                    ? formatMoney(stat.totalMinor, currency)
+                    : "Нет операций"}
                 </div>
               </div>
             </button>
@@ -224,66 +321,110 @@ export function CategoriesPage() {
           {selected ? (
             <>
               <DialogHeader>
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
-                    <CategoryIcon
-                      name={resolveCategoryIconName({
-                        icon: selected.icon,
-                        categoryName: selected.name,
-                      })}
-                      className="h-4 w-4"
-                    />
-                  </div>
-                  <div>
-                    <DialogTitle>{selected.name}</DialogTitle>
-                    <DialogDescription>
-                      Промпт помогает точнее относить операции к категории
-                    </DialogDescription>
-                  </div>
-                </div>
+                <DialogTitle>Категория</DialogTitle>
+                <DialogDescription>
+                  Название, иконка и промпт для AI-категоризации
+                </DialogDescription>
               </DialogHeader>
 
-              <div>
-                <Label htmlFor="category-prompt">Промпт категории</Label>
-                <Textarea
-                  id="category-prompt"
-                  className="mt-1"
-                  autoFocus={!isCoarsePointer()}
-                  placeholder="Например: аптека, лекарства, БАДы"
-                  value={promptDraft}
-                  onChange={(e) => setPromptDraft(e.target.value)}
-                />
+              <div className="space-y-3">
+                <div>
+                  <Label htmlFor="category-name">Название</Label>
+                  <Input
+                    id="category-name"
+                    className="mt-1"
+                    autoFocus={!isCoarsePointer()}
+                    value={editDraft.name}
+                    onChange={(e) =>
+                      setEditDraft((prev) => ({
+                        ...prev,
+                        name: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Иконка</Label>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {ICON_OPTIONS.map((icon) => (
+                      <button
+                        key={icon}
+                        type="button"
+                        onClick={() =>
+                          setEditDraft((prev) => ({ ...prev, icon }))
+                        }
+                        className={`flex h-9 w-9 items-center justify-center rounded-lg border ${
+                          editDraft.icon === icon
+                            ? "border-accent/40 bg-accent/10 text-accent"
+                            : "border-border bg-surface text-muted hover:text-foreground"
+                        }`}
+                      >
+                        <CategoryIcon name={icon} className="h-4 w-4" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <Label htmlFor="category-prompt">Промпт категории</Label>
+                  <Textarea
+                    id="category-prompt"
+                    className="mt-1"
+                    placeholder="Например: аптека, лекарства, БАДы"
+                    value={editDraft.prompt}
+                    onChange={(e) =>
+                      setEditDraft((prev) => ({
+                        ...prev,
+                        prompt: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+                {mutationError ? (
+                  <p className="text-sm text-danger">{mutationError}</p>
+                ) : null}
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="flex-wrap gap-2 sm:justify-between">
                 <Button
-                  variant="danger"
+                  variant="ghost"
                   size="sm"
-                  disabled={deleteCategoryMutation.isPending}
-                  onClick={async () => {
-                    if (
-                      !window.confirm(`Удалить категорию «${selected.name}»?`)
-                    )
-                      return;
-                    setMutationError(null);
-                    try {
-                      await deleteCategoryMutation.mutateAsync(selected.id);
-                      closeCategory();
-                    } catch (error) {
-                      setMutationError(
-                        getErrorMessage(error, "Не удалось удалить категорию"),
-                      );
-                    }
-                  }}
+                  onClick={() => openCategoryTransactions(selected)}
                 >
-                  Удалить
+                  Операции
                 </Button>
-                <Button
-                  disabled={updateCategoryMutation.isPending}
-                  onClick={() => void savePrompt()}
-                >
-                  Сохранить
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    disabled={deleteCategoryMutation.isPending}
+                    onClick={async () => {
+                      if (
+                        !window.confirm(`Удалить категорию «${selected.name}»?`)
+                      )
+                        return;
+                      setMutationError(null);
+                      try {
+                        await deleteCategoryMutation.mutateAsync(selected.id);
+                        closeCategory();
+                      } catch (error) {
+                        setMutationError(
+                          getErrorMessage(
+                            error,
+                            "Не удалось удалить категорию",
+                          ),
+                        );
+                      }
+                    }}
+                  >
+                    Удалить
+                  </Button>
+                  <Button
+                    disabled={updateCategoryMutation.isPending}
+                    onClick={() => void saveCategory()}
+                  >
+                    Сохранить
+                  </Button>
+                </div>
               </DialogFooter>
             </>
           ) : null}

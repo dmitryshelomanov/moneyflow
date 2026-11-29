@@ -34,17 +34,6 @@ type TransactionForm = {
   categoryId: string;
 };
 
-type PeriodRange = {
-  from: string;
-  to: string;
-};
-
-type InitialPeriodParams = {
-  fromParam: string | null;
-  toParam: string | null;
-  defaults: PeriodRange;
-};
-
 type BulkUpdateInput = {
   selectedIds: string[];
   categoryId?: string | null;
@@ -57,17 +46,6 @@ function normalizeSearchQuery(value: string | null) {
 
 function parseTransactionType(value: string | null): "" | TransactionType {
   return value === "expense" || value === "income" ? value : "";
-}
-
-function resolveInitialPeriod({
-  fromParam,
-  toParam,
-  defaults,
-}: InitialPeriodParams) {
-  return {
-    from: fromParam ?? defaults.from,
-    to: toParam ?? defaults.to,
-  };
 }
 
 function usePinWindowScroll(isAppending: boolean, itemCount: number) {
@@ -119,23 +97,14 @@ function groupTransactionsByDay(items: Transaction[]) {
 
 export function useTransactionsPage() {
   const queryClient = useQueryClient();
-  const { period: dashboardPeriod } = usePeriod();
+  const { period, setPeriod } = usePeriod();
   const [searchParams] = useSearchParams();
-  const periodFallbackRef = useRef(dashboardPeriod);
-  const periodFallback = periodFallbackRef.current;
   const fromParam = searchParams.get("from");
   const toParam = searchParams.get("to");
   const typeParam = searchParams.get("type");
   const accountIdParam = searchParams.get("accountId");
   const categoryIdParam = searchParams.get("categoryId");
   const qParam = searchParams.get("q");
-  const [period, setPeriod] = useState(() =>
-    resolveInitialPeriod({
-      fromParam,
-      toParam,
-      defaults: periodFallback,
-    }),
-  );
   const { from, to } = period;
   const [type, setType] = useState<"" | TransactionType>(
     parseTransactionType(typeParam),
@@ -157,13 +126,10 @@ export function useTransactionsPage() {
 
   useEffect(() => {
     if (fromParam || toParam) {
-      setPeriod(
-        resolveInitialPeriod({
-          fromParam,
-          toParam,
-          defaults: periodFallback,
-        }),
-      );
+      setPeriod((prev) => ({
+        from: fromParam ?? prev.from,
+        to: toParam ?? prev.to,
+      }));
     }
     setType(parseTransactionType(typeParam));
     setAccountId(accountIdParam ?? "");
@@ -173,8 +139,8 @@ export function useTransactionsPage() {
     accountIdParam,
     categoryIdParam,
     fromParam,
-    periodFallback,
     qParam,
+    setPeriod,
     toParam,
     typeParam,
   ]);
