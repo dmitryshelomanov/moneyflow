@@ -7,7 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { NotATransactionError } from "./bot-messages.js";
+import { NotATransactionError } from "./errors.js";
 import { migrate } from "./db/migrate.js";
 import { sqlite } from "./db/client.js";
 import { seedBaseCategories } from "./db/seed-categories.js";

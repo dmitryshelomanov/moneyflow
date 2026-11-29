@@ -9,13 +9,10 @@ import { AppError } from "../errors.js";
 import { newId } from "../auth.js";
 import { db } from "../db/client.js";
 import { accounts, transactions } from "../db/schema.js";
+import { nowIso } from "../lib/time.js";
 import { getSettings } from "./settings.js";
 
 const DEFAULT_ACCOUNT_NAME = "Main";
-
-function nowIso() {
-  return new Date().toISOString();
-}
 
 function normalizeHint(value: string | null | undefined): string | null {
   if (value == null) return null;

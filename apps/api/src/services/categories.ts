@@ -7,10 +7,7 @@ import { asc, eq } from "drizzle-orm";
 import { newId } from "../auth.js";
 import { db } from "../db/client.js";
 import { categories } from "../db/schema.js";
-
-function nowIso() {
-  return new Date().toISOString();
-}
+import { nowIso } from "../lib/time.js";
 
 export function getCategoryById(id: string) {
   return (

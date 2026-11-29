@@ -5,7 +5,7 @@ import {
   createTransaction,
   findCategoryByName,
 } from "../services/money.js";
-import { sqlite } from "./client.js";
+import { sqlite } from "../db/client.js";
 
 type TxType = "expense" | "income";
 
@@ -23,8 +23,6 @@ type ImportStats = {
   categoriesCreated: number;
 };
 
-const DEFAULT_CSV_PATH =
-  "/Users/dmitry/Downloads/Operations Mon Aug 01 2022-Sat Aug 15 2026.csv";
 
 const COL_STATUS = "Статус";
 const COL_AMOUNT = "Сумма операции";
@@ -330,7 +328,11 @@ export function importBankCsv(
 
 const isDirectRun = process.argv[1]?.includes("import-bank-csv");
 if (isDirectRun) {
-  const csvPath = process.argv[2] ?? DEFAULT_CSV_PATH;
+  const csvPath = process.argv[2];
+  if (!csvPath) {
+    console.error("Usage: tsx src/scripts/import-bank-csv.ts <path-to.csv>");
+    process.exit(1);
+  }
   const stats = importBankCsv(csvPath);
 
   console.log(`CSV: ${path.resolve(csvPath)}`);

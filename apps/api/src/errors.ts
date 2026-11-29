@@ -11,3 +11,11 @@ export class AppError extends Error {
 export function isAppError(error: unknown): error is AppError {
   return error instanceof AppError;
 }
+
+/** Input was not a financial operation (AI / local parse). */
+export class NotATransactionError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NotATransactionError";
+  }
+}

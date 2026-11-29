@@ -1,15 +1,11 @@
-import { randomBytes } from "node:crypto";
-import { db, sqlite } from "./client.js";
-import { accounts, categories, transactions } from "./schema.js";
-import { seedBaseCategories } from "./seed-categories.js";
+import { newId } from "../auth.js";
+import { db, sqlite } from "../db/client.js";
+import { accounts, categories, transactions } from "../db/schema.js";
+import { seedBaseCategories } from "../db/seed-categories.js";
 
 const ACCOUNT_MAIN = "main";
 const ACCOUNT_CARD = "card";
 const ACCOUNT_CASH = "cash";
-
-function newId() {
-  return randomBytes(12).toString("hex");
-}
 
 function toMinor(rubles: number) {
   return Math.round(rubles * 100);

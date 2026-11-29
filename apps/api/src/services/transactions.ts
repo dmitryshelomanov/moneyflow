@@ -9,6 +9,7 @@ import { AppError } from "../errors.js";
 import { newId } from "../auth.js";
 import { db } from "../db/client.js";
 import { transactions } from "../db/schema.js";
+import { nowIso } from "../lib/time.js";
 import { getAccountById, getDefaultAccount } from "./accounts.js";
 import { buildTransactionDateRangeConditions } from "./transaction-date-filters.js";
 import { getCategoryById } from "./categories.js";
@@ -42,10 +43,6 @@ type TransactionsCursor = {
 
 const DEFAULT_TRANSACTIONS_PAGE_LIMIT = 50;
 const MAX_TRANSACTIONS_PAGE_LIMIT = 200;
-
-function nowIso() {
-  return new Date().toISOString();
-}
 
 function resolveAmount(amount: number, amountInMinor?: boolean) {
   return amountInMinor ? Math.round(amount) : toMinorUnits(amount);

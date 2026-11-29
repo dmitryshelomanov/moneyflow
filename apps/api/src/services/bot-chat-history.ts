@@ -1,11 +1,10 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { Api } from "grammy";
-import { formatStartGreeting } from "../bot-messages.js";
+import { buildStartGreetingText } from "../bot/greeting.js";
 import { db } from "../db/client.js";
 import { botChatMessages } from "../db/schema.js";
 import { env } from "../env.js";
 import { log } from "../log.js";
-import { getBalance, getSettings } from "./money.js";
 
 export type BotChatMessageKind = "greeting" | "other";
 
@@ -54,16 +53,6 @@ export function listBotChatMessages(chatId: string) {
     .where(eq(botChatMessages.chatId, chatId))
     .orderBy(asc(botChatMessages.createdAt), asc(botChatMessages.id))
     .all();
-}
-
-function buildStartGreetingText(): string {
-  const settings = getSettings();
-  const webUrl = `${env.WEB_ORIGIN.replace(/\/$/, "")}/k/${env.ACCESS_KEY}/`;
-  return formatStartGreeting({
-    balance: getBalance(),
-    currency: settings.currency,
-    webUrl,
-  });
 }
 
 export function createTelegramChatApi(

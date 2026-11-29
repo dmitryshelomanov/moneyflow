@@ -5,13 +5,9 @@ import {
   type ParseResult,
 } from "@moneyflow/shared";
 import type { Transaction } from "@moneyflow/shared";
+import { NotATransactionError } from "./errors.js";
 
-export class NotATransactionError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "NotATransactionError";
-  }
-}
+export { NotATransactionError };
 
 function esc(s: string): string {
   return s

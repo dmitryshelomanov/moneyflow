@@ -1,5 +1,11 @@
+/**
+ * Runtime SQLite bootstrap.
+ * - `schema.ts` is the Drizzle ORM type source
+ * - DDL / incremental ALTER live here (drizzle-kit migrations are not used)
+ */
 import { count } from "drizzle-orm";
 import { env } from "../env.js";
+import { ensureDefaultAccount } from "../services/accounts.js";
 import { db, sqlite } from "./client.js";
 import { settings } from "./schema.js";
 import {
@@ -148,43 +154,10 @@ export function migrate() {
   ensureAccountsColumns();
   ensureTransactionsColumns();
 
-  const currentSettings = db.select().from(settings).limit(1).get();
-  const openingBalance = currentSettings?.openingBalance ?? 0;
-
-  const defaultAccount = sqlite
-    .prepare("SELECT id FROM accounts WHERE is_default = 1 LIMIT 1")
-    .get() as { id: string } | undefined;
-
-  let defaultAccountId = defaultAccount?.id;
-  if (!defaultAccountId) {
-    const mainById = sqlite
-      .prepare("SELECT id FROM accounts WHERE id = ? LIMIT 1")
-      .get("main") as { id: string } | undefined;
-    if (mainById) {
-      sqlite
-        .prepare("UPDATE accounts SET is_default = 1 WHERE id = ?")
-        .run("main");
-      defaultAccountId = "main";
-    } else {
-      defaultAccountId = "main";
-      sqlite
-        .prepare(
-          "INSERT INTO accounts (id, name, match_hint, opening_balance, is_default, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-        )
-        .run(
-          defaultAccountId,
-          "Main",
-          "наличные,кэш,cash,основной,main",
-          openingBalance,
-          1,
-          new Date().toISOString(),
-        );
-    }
-  }
-
+  const defaultAccount = ensureDefaultAccount();
   sqlite
     .prepare("UPDATE transactions SET account_id = ? WHERE account_id IS NULL")
-    .run(defaultAccountId);
+    .run(defaultAccount.id);
 
   seedBaseCategories();
 }

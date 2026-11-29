@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { ZodError } from "zod";
-import { NotATransactionError } from "../bot-messages.js";
+import { NotATransactionError } from "../errors.js";
 import { sqlite } from "../db/client.js";
 import { env } from "../env.js";
 import { isAppError } from "../errors.js";

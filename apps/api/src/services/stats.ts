@@ -6,6 +6,7 @@ import {
 import { and, eq, lte, sql } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { categories, transactions } from "../db/schema.js";
+import { nowIso } from "../lib/time.js";
 import { getAccountById, getTotalOpeningBalance } from "./accounts.js";
 import { buildTransactionDateRangeConditions } from "./transaction-date-filters.js";
 import { listTransactionsForStats } from "./transactions.js";
@@ -71,10 +72,6 @@ function parseTypeTotals(
     if (row.type === "expense") expense = Number(row.total);
   }
   return { income, expense };
-}
-
-function nowIso() {
-  return new Date().toISOString();
 }
 
 function bucketKey(iso: string, granularity: Granularity): string {
