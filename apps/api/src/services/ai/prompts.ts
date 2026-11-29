@@ -169,7 +169,10 @@ ${promptExtension?.trim() || "(нет)"}
 `;
 }
 
-export function buildAdviceSystemPrompt(currency: string, maxTips: number): string {
+export function buildAdviceSystemPrompt(
+  currency: string,
+  maxTips: number,
+): string {
   return `Ты финансовый ассистент для личного бюджета.
 Верни ТОЛЬКО JSON без markdown.
 Задача: предложить до ${maxTips} практичных способов снизить расходы.

@@ -96,9 +96,7 @@ export function CashflowTooltip({
         value={formatMoney(row.expenseMinor, currency)}
         extra={
           mode === "percent" ? (
-            <span className="text-muted">
-              ({row.expensePct.toFixed(1)}%)
-            </span>
+            <span className="text-muted">({row.expensePct.toFixed(1)}%)</span>
           ) : null
         }
       />
@@ -116,10 +114,7 @@ export function CashflowTooltip({
       <div className="mt-0.5 text-muted">
         Остаток: {formatMoney(leftover, currency)}
         {mode === "percent" ? (
-          <span className="text-muted">
-            {" "}
-            ({row.leftoverPct.toFixed(1)}%)
-          </span>
+          <span className="text-muted"> ({row.leftoverPct.toFixed(1)}%)</span>
         ) : null}
       </div>
     </ChartTooltipShell>

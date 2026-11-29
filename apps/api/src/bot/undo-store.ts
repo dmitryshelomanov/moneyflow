@@ -31,7 +31,9 @@ export function consumeUndoBatch(key: string): string[] | null {
   return entry.ids;
 }
 
-export function buildUndoKeyboard(transactionsToUndo: SavedBatch["transactions"]) {
+export function buildUndoKeyboard(
+  transactionsToUndo: SavedBatch["transactions"],
+) {
   const kb = new InlineKeyboard();
   if (transactionsToUndo.length === 1) {
     kb.text("Отменить", `undo:${transactionsToUndo[0]!.id}`);

@@ -15,8 +15,7 @@ const cells = [
     label: "Баланс",
     accent: "bg-emerald-500",
     labelClass: "text-emerald-700",
-    value: (s: NonNullable<SummaryLike>) =>
-      formatMoney(s.balance, s.currency),
+    value: (s: NonNullable<SummaryLike>) => formatMoney(s.balance, s.currency),
   },
   {
     key: "income",

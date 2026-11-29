@@ -4,14 +4,14 @@ All VPS / Docker / remote-ops config lives here. App source stays in `apps/`; th
 
 ## Layout
 
-| File | Role |
-| ---- | ---- |
-| [`install.sh`](install.sh) | Public VPS installer / updater (also copied into `/opt/moneyflow`) |
-| [`docker-compose.yml`](docker-compose.yml) | Production stack on the VPS: pull `ghcr.io/.../moneyflow`, Caddy ports from `.env` |
-| [`docker-compose.local.yml`](docker-compose.local.yml) | Local stack: build image from the monorepo |
-| [`Caddyfile`](Caddyfile) | HTTPS + HTTP reverse proxy to `app:3000` |
-| [`Caddyfile.http`](Caddyfile.http) | HTTP-only (IP install or missing certs) |
-| [`env.prod.example`](env.prod.example) | Laptop template for SSH dump/restore (`DEPLOY_*`) |
+| File                                                   | Role                                                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [`install.sh`](install.sh)                             | Public VPS installer / updater (also copied into `/opt/moneyflow`)                 |
+| [`docker-compose.yml`](docker-compose.yml)             | Production stack on the VPS: pull `ghcr.io/.../moneyflow`, Caddy ports from `.env` |
+| [`docker-compose.local.yml`](docker-compose.local.yml) | Local stack: build image from the monorepo                                         |
+| [`Caddyfile`](Caddyfile)                               | HTTPS + HTTP reverse proxy to `app:3000`                                           |
+| [`Caddyfile.http`](Caddyfile.http)                     | HTTP-only (IP install or missing certs)                                            |
+| [`env.prod.example`](env.prod.example)                 | Laptop template for SSH dump/restore (`DEPLOY_*`)                                  |
 
 Root [`install.sh`](../install.sh) is a thin stub that runs this installer (keeps the old curl URL working).
 

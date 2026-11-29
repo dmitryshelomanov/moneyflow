@@ -70,7 +70,10 @@ export function SavingsAdvicePanel({ advice }: Props) {
       ) : (
         <ul className="divide-y divide-border">
           {advice.tips.map((tip, index) => (
-            <li key={`${tip.title}-${index}`} className="py-3 first:pt-0 last:pb-0">
+            <li
+              key={`${tip.title}-${index}`}
+              className="py-3 first:pt-0 last:pb-0"
+            >
               <div className="text-sm font-semibold text-foreground">
                 {tip.title}
               </div>

@@ -48,9 +48,7 @@ export function SettingsImportCsv({
           }}
         />
         {csvFile && (
-          <p className="mt-1 text-xs text-muted">
-            Выбран файл: {csvFile.name}
-          </p>
+          <p className="mt-1 text-xs text-muted">Выбран файл: {csvFile.name}</p>
         )}
       </div>
       <button

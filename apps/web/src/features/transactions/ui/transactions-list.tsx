@@ -262,10 +262,7 @@ export function TransactionsList({
                             </button>
                           ) : null}
                           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-background text-muted">
-                            <CategoryIcon
-                              name={iconName}
-                              className="h-4 w-4"
-                            />
+                            <CategoryIcon name={iconName} className="h-4 w-4" />
                           </div>
                           <div className="min-w-0">
                             <div className="break-words text-sm font-medium text-foreground">
