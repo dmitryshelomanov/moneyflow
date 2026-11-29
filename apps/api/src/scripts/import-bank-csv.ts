@@ -13,6 +13,7 @@ type ImportStats = {
   totalRows: number;
   imported: number;
   skippedStatus: number;
+  skippedNotInAnalytics: number;
   skippedOwnTransfers: number;
   skippedBrokerTransfers: number;
   skippedIncomeNotAllowed: number;
@@ -23,15 +24,41 @@ type ImportStats = {
   categoriesCreated: number;
 };
 
-
 const COL_STATUS = "Статус";
 const COL_AMOUNT = "Сумма операции";
 const COL_CURRENCY = "Валюта операции";
 const COL_CATEGORY = "Категория";
+const COL_CATEGORY_DEFAULT = "Категория по-умолчанию";
+const COL_CATEGORY_USER = "Ваша категория";
 const COL_DESCRIPTION = "Описание";
 const COL_MCC = "MCC";
 const COL_CARD = "Номер карты";
 const COL_OPERATION_DATE = "Дата операции";
+const COL_IN_ANALYTICS = "Учёт в аналитике";
+
+function getCategoryRaw(row: Record<string, string>): string {
+  return (
+    row[COL_CATEGORY_USER]?.trim() ||
+    row[COL_CATEGORY_DEFAULT]?.trim() ||
+    row[COL_CATEGORY]?.trim() ||
+    ""
+  );
+}
+
+function isOkStatus(raw: string | undefined): boolean {
+  const status = (raw ?? "").trim().toUpperCase();
+  // Latin "OK" and Cyrillic "ОК" both appear in Tinkoff exports.
+  return status === "OK" || status === "ОК";
+}
+
+/** Skip when bank explicitly excludes the row from analytics (column present). */
+function isExcludedFromAnalytics(row: Record<string, string>): boolean {
+  if (!(COL_IN_ANALYTICS in row)) return false;
+  const value = normalizeText(row[COL_IN_ANALYTICS] ?? "");
+  return (
+    value === "нет" || value === "no" || value === "false" || value === "0"
+  );
+}
 
 function parseCsvLine(line: string): string[] {
   const fields: string[] = [];
@@ -145,7 +172,7 @@ function normalizeText(value: string): string {
 }
 
 function isOwnAccountsTransfer(row: Record<string, string>): boolean {
-  const category = normalizeText(row[COL_CATEGORY] ?? "");
+  const category = normalizeText(getCategoryRaw(row));
   const description = normalizeText(row[COL_DESCRIPTION] ?? "");
   if (description.includes("между своими счетами")) return true;
   if (category !== "переводы") return false;
@@ -153,7 +180,7 @@ function isOwnAccountsTransfer(row: Record<string, string>): boolean {
 }
 
 function isBrokerOrDepositTransfer(row: Record<string, string>): boolean {
-  const category = normalizeText(row[COL_CATEGORY] ?? "");
+  const category = normalizeText(getCategoryRaw(row));
   if (category !== "переводы") return false;
   const description = normalizeText(row[COL_DESCRIPTION] ?? "");
   return (
@@ -232,7 +259,7 @@ function resolveCategoryId(
 
 export function importBankCsv(
   csvPath: string,
-  options: { clearAll?: boolean } = {},
+  options: { clearAll?: boolean; fromDate?: string } = {},
 ) {
   const absolutePath = path.resolve(csvPath);
   const content = fs.readFileSync(absolutePath, "utf8");
@@ -242,6 +269,7 @@ export function importBankCsv(
     totalRows: rows.length,
     imported: 0,
     skippedStatus: 0,
+    skippedNotInAnalytics: 0,
     skippedOwnTransfers: 0,
     skippedBrokerTransfers: 0,
     skippedIncomeNotAllowed: 0,
@@ -254,15 +282,22 @@ export function importBankCsv(
 
   const cache = new Map<string, string>();
   const clearExisting = options.clearAll ?? true;
+  const fromDateMs = options.fromDate
+    ? Date.parse(`${options.fromDate}T00:00:00`)
+    : Number.NaN;
+  const hasFromDate = Number.isFinite(fromDateMs);
 
   if (clearExisting) {
     sqlite.exec("DELETE FROM transactions;");
   }
 
   for (const row of rows) {
-    const status = row[COL_STATUS]?.trim().toUpperCase();
-    if (status !== "OK") {
+    if (!isOkStatus(row[COL_STATUS])) {
       stats.skippedStatus += 1;
+      continue;
+    }
+    if (isExcludedFromAnalytics(row)) {
+      stats.skippedNotInAnalytics += 1;
       continue;
     }
     if (isOwnAccountsTransfer(row)) {
@@ -290,10 +325,13 @@ export function importBankCsv(
       stats.skippedInvalidDate += 1;
       continue;
     }
+    if (hasFromDate && Date.parse(occurredAt) < fromDateMs) {
+      continue;
+    }
 
     const type: TxType = parsedAmount < 0 ? "expense" : "income";
     const amount = Math.abs(parsedAmount);
-    let categoryName = normalizeCategoryName(row[COL_CATEGORY] ?? "");
+    let categoryName = normalizeCategoryName(getCategoryRaw(row));
     const normalizedCategory = normalizeText(categoryName ?? "");
 
     if (type === "income" && !isAllowedIncome(row, normalizedCategory)) {
@@ -328,17 +366,27 @@ export function importBankCsv(
 
 const isDirectRun = process.argv[1]?.includes("import-bank-csv");
 if (isDirectRun) {
-  const csvPath = process.argv[2];
+  const args = process.argv.slice(2);
+  const csvPath = args.find((arg) => !arg.startsWith("--"));
+  const clearAll = !args.includes("--no-clear");
+  const fromArg = args.find((arg) => arg.startsWith("--from="));
+  const fromDate = fromArg?.slice("--from=".length);
+
   if (!csvPath) {
-    console.error("Usage: tsx src/scripts/import-bank-csv.ts <path-to.csv>");
+    console.error(
+      "Usage: tsx src/scripts/import-bank-csv.ts <path-to.csv> [--no-clear] [--from=YYYY-MM-DD]",
+    );
     process.exit(1);
   }
-  const stats = importBankCsv(csvPath);
+  const stats = importBankCsv(csvPath, { clearAll, fromDate });
 
   console.log(`CSV: ${path.resolve(csvPath)}`);
+  console.log(`clearAll=${clearAll}`);
+  if (fromDate) console.log(`fromDate=${fromDate}`);
   console.log(`totalRows=${stats.totalRows}`);
   console.log(`imported=${stats.imported}`);
   console.log(`skippedStatus=${stats.skippedStatus}`);
+  console.log(`skippedNotInAnalytics=${stats.skippedNotInAnalytics}`);
   console.log(`skippedOwnTransfers=${stats.skippedOwnTransfers}`);
   console.log(`skippedBrokerTransfers=${stats.skippedBrokerTransfers}`);
   console.log(`skippedIncomeNotAllowed=${stats.skippedIncomeNotAllowed}`);
